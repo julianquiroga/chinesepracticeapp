@@ -79,20 +79,21 @@ function generateExam(cards, lang) {
       bookS.push({ zh: c.exZh, py: c.exPy || "", tr: tx(c, "exEs") });
     }
   });
-  // Si aún faltan, se completa con el banco de otras unidades.
-  const [otherS, otherD] = fromBank(false);
-  const sentences = [...examShuffle(bankS), ...examShuffle(bookS), ...examShuffle(otherS)];
-  const dialogs = [...examShuffle(bankD), ...examShuffle(bookD), ...examShuffle(otherD)];
+  // Solo material de las unidades elegidas (nunca de otras).
+  const sentences = [...examShuffle(bankS), ...examShuffle(bookS)];
+  const dialogs = [...examShuffle(bankD), ...examShuffle(bookD)];
   // sin duplicados por texto chino
   const uniq = (list, key) => { const seen = new Set(); return list.filter(x => !seen.has(x[key]) && seen.add(x[key])); };
-  // Se conserva el orden de prioridad: banco de las unidades > tarjetas > otras unidades.
+  // Prioridad: banco del examen > tarjetas de la unidad.
   const S = uniq(sentences, "zh");
   const D = uniq(dialogs, "bZh");
-  // 5 + 5 + 4 + 4 frases distintas, y 4 diálogos
-  if (S.length < 18 || D.length < 4) return null;
+  // 5 + 5 + 4 + 4 frases distintas para las secciones 1, 2, 3 y 5
+  // Si la unidad tiene pocas frases distintas, se reutilizan entre secciones (nunca de otras unidades).
+  if (S.length < 6) return null;
+  const pick = (a, b) => Array.from({ length: b - a }, (_, k) => S[(a + k) % S.length]);
 
   const distract = (item, n, pool) => examShuffle(pool.filter(x => x.tr !== item.tr)).slice(0, n);
-  const mcSet = S.slice(0, 5), matchSet = S.slice(5, 10), judgeSet = S.slice(10, 14), readSet = S.slice(14, 18);
+  const mcSet = pick(0, 5), matchSet = pick(5, 10), judgeSet = pick(10, 14), readSet = pick(14, 18);
 
   const s1 = mcSet.map(it => {
     const opts = examShuffle([{ text: it.tr, ok: true }, ...distract(it, 2, S).map(d => ({ text: d.tr, ok: false }))]);
@@ -106,11 +107,21 @@ function generateExam(cards, lang) {
     const opts = examShuffle([{ text: it.tr, ok: true }, ...distract(it, 2, S).map(d => ({ text: d.tr, ok: false }))]);
     return { zh: it.zh, py: it.py, shown: isTrue ? it.tr : wrong.tr, isTrue, opts, key: opts.findIndex(o => o.ok), pts: 2 };
   });
-  const s4 = D.slice(0, 4).map(d => {
-    const others = examShuffle(D.slice(4).length >= 2 ? D.slice(4) : D.filter(x => x !== d)).slice(0, 2);
-    const opts = examShuffle([d, ...others]).map(o => ({ zh: o.bZh, py: o.bPy, tr: o.bTr, ok: o === d }));
-    return { aZh: d.aZh, aPy: d.aPy, opts, key: opts.findIndex(o => o.ok), pts: 2 };
+  // Sección 4: diálogos; si la unidad tiene menos de 4, el resto son frases sueltas (misma unidad).
+  const extra = pick(18, 30);
+  const s4 = [];
+  D.slice(0, 4).forEach(d => {
+    const others = examShuffle(D.filter(x => x !== d)).slice(0, 2);
+    const opts = examShuffle([d, ...others]).map(o => ({ zh: o.bZh, py: o.bPy, ok: o === d }));
+    if (opts.length < 3) return;
+    s4.push({ aZh: d.aZh, aPy: d.aPy, dialog: true, opts, key: opts.findIndex(o => o.ok), pts: 2 });
   });
+  for (let i = 0; s4.length < 4 && i < extra.length; i++) {
+    const it = extra[i];
+    const opts = examShuffle([{ zh: it.tr, py: "", ok: true }, ...distract(it, 2, S).map(d => ({ zh: d.tr, py: "", ok: false }))]);
+    s4.push({ aZh: it.zh, aPy: it.py, dialog: false, opts, key: opts.findIndex(o => o.ok), pts: 2 });
+  }
+  if (s4.length < 4) return null;
   const s5 = { pts: 1, passage: readSet, qs: examShuffle(readSet.map((it, i) => ({ tr: it.tr, key: i }))) };
   return { s1, s2, s3: examShuffle(s3), s4, s5 };
 }
@@ -274,7 +285,7 @@ function ExamScreen({ cards, lang, showPinyin, onExit }) {
       {/* 4. Diálogos */}
       <Head n={4} pts="4×2" desc={ex("s4d", lang)}>{ex("s4", lang)}</Head>
       {exam.s4.map((q, i) => (
-        <Q key={i} n={++qn} zh={`A: ${q.aZh}`} py={q.aPy}>
+        <Q key={i} n={++qn} zh={q.dialog ? `A: ${q.aZh}` : q.aZh} py={q.aPy}>
           {q.opts.map((o, j) => (
             <Opt key={j} label={L[j]} selected={ans[`4.${i}`] === j} state={st(ans[`4.${i}`], q.key, j)} onClick={() => set(`4.${i}`, j)}>
               {o.zh}{pinyin(o.py)}
