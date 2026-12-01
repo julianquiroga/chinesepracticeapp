@@ -1805,6 +1805,14 @@ function App() {
             <span style={{ fontSize: 11, opacity: 0.85 }}>{grammarCards.length}</span>
           </button>
 
+          <button onClick={() => setMode("exam")} style={{
+            gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(255,157,61,0.4)",
+            background: "rgba(255,157,61,0.08)", color: "#FF9D3D", fontSize: 14, fontWeight: "bold",
+            cursor: "pointer", fontFamily: FONT_UI
+          }}>
+            <Lbl icon="trophy" size={18}>考试 · {ex("title", lang)}</Lbl>
+          </button>
+
           <button onClick={startMixed} disabled={dueCards.length === 0 && STUDY_CARDS.filter(inSel).length === 0} style={{
             gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(123,31,162,0.4)",
             background: "rgba(123,31,162,0.1)", color: "#BA68C8", fontSize: 14, fontWeight: "bold",
@@ -1819,6 +1827,10 @@ function App() {
   );
 
   // Pantalla de opciones: dirección, audio, pinyin, selector de unidades, reiniciar progreso
+  if (mode === "exam") return (
+    <ExamScreen cards={STUDY_CARDS.filter(inSel)} lang={lang} showPinyin={showPinyin} onExit={() => setMode("menu")} />
+  );
+
   if (mode === "settings") return (
     <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 16px", paddingBottom: "calc(24px + 76px + env(safe-area-inset-bottom, 0px))", fontFamily: FONT_UI }}>
       <div style={{ maxWidth: 500, width: "100%" }}>
