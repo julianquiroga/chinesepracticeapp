@@ -52,22 +52,42 @@ function splitDialogue(s) {
 
 function generateExam(cards, lang) {
   const tx = (c, f) => cardText(c, f, lang);
-  const sentences = [], dialogs = [];
+  const li = { es: 2, en: 3, fr: 4 }[lang] || 2;
+  const units = new Set(cards.map(c => c.unit));
+  const bank = window.EXAM_BANK || {};
+  // Frases y diálogos del banco exclusivo del examen (unidades elegidas primero).
+  const fromBank = (inUnits) => {
+    const ss = [], dd = [];
+    Object.keys(bank).forEach(u => {
+      if (units.has(Number(u)) !== inUnits) return;
+      (bank[u].s || []).forEach(x => ss.push({ zh: x[0], py: x[1], tr: x[li] || x[2] }));
+      (bank[u].d || []).forEach(([a, b]) => dd.push({ aZh: a[0], aPy: a[1], bZh: b[0], bPy: b[1], bTr: b[li] || b[2] }));
+    });
+    return [ss, dd];
+  };
+  const [bankS, bankD] = fromBank(true);
+  // Complemento: frases de ejemplo de las tarjetas de esas unidades.
+  const bookS = [], bookD = [];
   cards.forEach(c => {
     if (!c.exZh || isPatternCard(c)) return;
     const zh = splitDialogue(c.exZh);
     if (zh) {
       const py = splitDialogue(c.exPy) || ["", ""];
       const tr = splitDialogue(tx(c, "exEs"));
-      if (tr) dialogs.push({ aZh: zh[0], aPy: py[0], bZh: zh[1], bPy: py[1], bTr: tr[1] });
+      if (tr) bookD.push({ aZh: zh[0], aPy: py[0], bZh: zh[1], bPy: py[1], bTr: tr[1] });
     } else if (c.exZh.length <= 30 && tx(c, "exEs")) {
-      sentences.push({ zh: c.exZh, py: c.exPy || "", tr: tx(c, "exEs") });
+      bookS.push({ zh: c.exZh, py: c.exPy || "", tr: tx(c, "exEs") });
     }
   });
+  // Si aún faltan, se completa con el banco de otras unidades.
+  const [otherS, otherD] = fromBank(false);
+  const sentences = [...examShuffle(bankS), ...examShuffle(bookS), ...examShuffle(otherS)];
+  const dialogs = [...examShuffle(bankD), ...examShuffle(bookD), ...examShuffle(otherD)];
   // sin duplicados por texto chino
   const uniq = (list, key) => { const seen = new Set(); return list.filter(x => !seen.has(x[key]) && seen.add(x[key])); };
-  const S = examShuffle(uniq(sentences, "zh"));
-  const D = examShuffle(uniq(dialogs, "bZh"));
+  // Se conserva el orden de prioridad: banco de las unidades > tarjetas > otras unidades.
+  const S = uniq(sentences, "zh");
+  const D = uniq(dialogs, "bZh");
   // 5 + 5 + 4 + 4 frases distintas, y 4 diálogos
   if (S.length < 18 || D.length < 4) return null;
 
