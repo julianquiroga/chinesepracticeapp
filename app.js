@@ -720,6 +720,8 @@ const ICON_PATHS = {
   bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
   eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
   trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  xcircle: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  almost: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
@@ -1863,7 +1865,8 @@ function App() {
             background: "rgba(123,31,162,0.1)", color: "#BA68C8", fontSize: 14, fontWeight: "bold",
             cursor: "pointer", fontFamily: FONT_UI
           }}>
-            <Lbl icon="shuffle" size={18}>{noEmoji(t("sesion_mixta", lang))}</Lbl>
+            <Lbl icon="shuffle" size={18}>{noEmoji(t("sesion_mixta", lang)).split(" · ")[0]}</Lbl>
+            <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>{noEmoji(t("sesion_mixta", lang)).split(" · ")[1]}</div>
           </button>
         </div>
       </div>
@@ -2455,7 +2458,7 @@ function App() {
             <button onClick={() => setMode("menu")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
             <span style={{ color: TEXT_2, fontSize: 13 }}>{writeIdx + 1} / {writeDeck.length}</span>
             <span style={{ color: "#C6501F", fontSize: 12, background: "rgba(255,255,255,0.1)", padding: "3px 10px", borderRadius: 20, fontWeight: "bold" }}>
-              ✅ {writeStats.done}
+              <Lbl icon="check" size={14} gap={5}>{writeStats.done}</Lbl>
             </span>
           </div>
 
@@ -2603,15 +2606,15 @@ function App() {
           {mixedFlipped && (
             <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
               {[
-                { key: "no_la_se", value: RATING.dontKnow, color: "#F44336", bg: "rgba(244,67,54,0.15)" },
-                { key: "casi", value: RATING.almost, color: "#FF9D3D", bg: "rgba(255,157,61,0.15)" },
-                { key: "la_se", value: RATING.know, color: "#4CAF50", bg: "rgba(76,175,80,0.15)" },
+                { key: "no_la_se", icon: "xcircle", value: RATING.dontKnow, color: "#F44336", bg: "rgba(244,67,54,0.15)" },
+                { key: "casi", icon: "almost", value: RATING.almost, color: "#FF9D3D", bg: "rgba(255,157,61,0.15)" },
+                { key: "la_se", icon: "check", value: RATING.know, color: "#4CAF50", bg: "rgba(76,175,80,0.15)" },
               ].map(btn => (
                 <button key={btn.value} onClick={() => rateMixed(btn.value)} style={{
                   flex: 1, padding: "14px 4px", borderRadius: 14, border: `2px solid ${btn.color}66`,
                   background: btn.bg, color: btn.color, fontSize: 12, fontWeight: "bold", cursor: "pointer"
                 }}>
-                  {t(btn.key, lang)}
+                  <Lbl icon={btn.icon} size={16} gap={5}>{noEmoji(t(btn.key, lang))}</Lbl>
                 </button>
               ))}
             </div>
@@ -2912,9 +2915,6 @@ function App() {
                   <p style={{ color: TEXT_3, fontSize: 13, textAlign: "center", margin: 0 }}>{t("sin_audio", lang)}</p>
                 )
               )}
-              <div style={{ marginTop: 16, color: TEXT_3, fontSize: 13, display: "flex", alignItems: "center", gap: 6 }}>
-                <span>👆</span> {isReference ? t("toca_revelar_referencia", lang) : t("toca_revelar", lang)}
-              </div>
             </div>
           ) : (
             <div key={`b${card.id}`} className="gwc-face">
@@ -2961,16 +2961,16 @@ function App() {
               </button>
             )}
             {[
-              { key: "no_la_se", value: RATING.dontKnow, color: "#F44336", bg: "rgba(244,67,54,0.15)" },
-              { key: "casi", value: RATING.almost, color: "#FF9D3D", bg: "rgba(255,157,61,0.15)" },
-              { key: "la_se", value: RATING.know, color: "#4CAF50", bg: "rgba(76,175,80,0.15)" },
+              { key: "no_la_se", icon: "xcircle", value: RATING.dontKnow, color: "#F44336", bg: "rgba(244,67,54,0.15)" },
+              { key: "casi", icon: "almost", value: RATING.almost, color: "#FF9D3D", bg: "rgba(255,157,61,0.15)" },
+              { key: "la_se", icon: "check", value: RATING.know, color: "#4CAF50", bg: "rgba(76,175,80,0.15)" },
             ].map(btn => (
               <button key={btn.value} onClick={() => rate(btn.value)} style={{
                 flex: 1, minHeight: 56, padding: "14px 4px", borderRadius: 16, border: `2px solid ${btn.color}66`,
                 background: btn.bg, color: btn.color, fontSize: 13, fontWeight: "bold",
                 cursor: "pointer", transition: "transform 0.1s"
               }}>
-                {t(btn.key, lang)}
+                <Lbl icon={btn.icon} size={17} gap={6}>{noEmoji(t(btn.key, lang))}</Lbl>
               </button>
             ))}
           </div>
@@ -2997,9 +2997,9 @@ function App() {
 
         {/* Mini stats */}
         <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 20, fontSize: 12, color: TEXT_3 }}>
-          <span style={{ color: "#F44336" }}>❌ {dontCount}</span>
-          <span style={{ color: "#FF9D3D" }}>🤔 {almostCount}</span>
-          <span style={{ color: "#4CAF50" }}>✅ {knowCount}</span>
+          <span style={{ color: "#F44336" }}><Lbl icon="xcircle" size={14} gap={5}>{dontCount}</Lbl></span>
+          <span style={{ color: "#FF9D3D" }}><Lbl icon="almost" size={14} gap={5}>{almostCount}</Lbl></span>
+          <span style={{ color: "#4CAF50" }}><Lbl icon="check" size={14} gap={5}>{knowCount}</Lbl></span>
         </div>
       </div>
     </div>
