@@ -172,6 +172,7 @@ const UI_STRINGS = {
   caracteres_suffix: { es: "caracteres", en: "characters", fr: "caractères" },
   selecciona_unidades_chars: { es: "Selecciona unidades en Opciones para practicar sus caracteres.", en: "Select units in Settings to practice their characters.", fr: "Sélectionnez des unités dans Options pour pratiquer leurs caractères." },
   ver_que_caracteres_domino: { es: "📊 Ver qué caracteres domino", en: "📊 See which characters I've mastered", fr: "📊 Voir les caractères que je maîtrise" },
+  revelar_swipe: { es: "Revelar", en: "Reveal", fr: "Révéler" },
   back_vocab: { es: "← Vocabulario", en: "← Vocabulary", fr: "← Vocabulaire" },
   vocab_title: { es: "🔤 Vocabulario", en: "🔤 Vocabulary", fr: "🔤 Vocabulaire" },
   vocab_desc: { es: "Estudia solo los términos de tus unidades seleccionadas — carácter, pinyin y significado, con una frase de ejemplo.", en: "Study just the terms from your selected units — character, pinyin and meaning, with an example sentence.", fr: "Étudiez seulement les termes de vos unités sélectionnées — caractère, pinyin et sens, avec une phrase d'exemple." },
@@ -2111,9 +2112,9 @@ function App() {
       icon="trophy" title={t("ronda_completada", lang)} titleColor="#FFA726"
       subtitle={`${deck.length} ${t("tarjetas_estudiadas", lang)}`}
       stats={[
-        { label: t("stat_las_se", lang), count: knowCount, color: "#4CAF50" },
-        { label: t("stat_casi", lang), count: almostCount, color: "#FF9D3D" },
         { label: t("stat_repasar", lang), count: dontCount, color: "#F44336" },
+        { label: t("stat_casi", lang), count: almostCount, color: "#FF9D3D" },
+        { label: t("stat_las_se", lang), count: knowCount, color: "#4CAF50" },
       ]}
       actions={[
         dueCount > 0 && {
@@ -2830,6 +2831,19 @@ function App() {
             opacity: animating ? 0 : 1,
             transform: `translateX(${dragX}px) rotate(${dragX / 20}deg) scale(${animating ? 0.95 : 1})`
           }}>
+          {!flipped && Math.abs(dragX) > 10 && (
+            <span style={{
+              position: "absolute", top: "50%", left: "50%", zIndex: 5,
+              transform: "translate(-50%, -50%)",
+              fontSize: 22, fontWeight: "bold", fontFamily: FONT_UI, whiteSpace: "nowrap",
+              padding: "6px 16px", borderRadius: 12, color: "#455A64",
+              border: "3px solid #455A64", background: "rgba(255,255,255,0.92)",
+              opacity: Math.min(Math.abs(dragX) / SWIPE_THRESHOLD, 1),
+              pointerEvents: "none"
+            }}>
+              {t("revelar_swipe", lang)}
+            </span>
+          )}
           {flipped && dragX !== 0 && (
             <span style={{
               position: "absolute", top: "50%", left: "50%", zIndex: 5,
@@ -2961,9 +2975,9 @@ function App() {
 
         {/* Mini stats */}
         <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 20, fontSize: 12, color: TEXT_3 }}>
-          <span style={{ color: "#4CAF50" }}>✅ {knowCount}</span>
-          <span style={{ color: "#FF9D3D" }}>🤔 {almostCount}</span>
           <span style={{ color: "#F44336" }}>❌ {dontCount}</span>
+          <span style={{ color: "#FF9D3D" }}>🤔 {almostCount}</span>
+          <span style={{ color: "#4CAF50" }}>✅ {knowCount}</span>
         </div>
       </div>
     </div>
