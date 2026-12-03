@@ -1,7 +1,7 @@
 // Service worker: cachea los recursos de la app para que funcione sin conexión
 // después de la primera carga (útil para practicar sin datos/wifi). Estrategia:
 // stale-while-revalidate — sirve de caché al instante y refresca en segundo plano.
-const CACHE_NAME = "gwc-v16";
+const CACHE_NAME = "gwc-v17";
 
 const SAME_ORIGIN_ASSETS = [
   "./",
@@ -39,7 +39,12 @@ const CDN_ASSETS = [
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(SAME_ORIGIN_ASSETS);
+    // cache:"reload" evita que el caché HTTP del navegador (Pages: 10 min) meta archivos viejos en el caché nuevo.
+    await Promise.all(SAME_ORIGIN_ASSETS.map(async (u) => {
+      const res = await fetch(new Request(u, { cache: "reload" }));
+      if (!res.ok) throw new Error("sw install: " + u + " " + res.status);
+      await cache.put(u, res);
+    }));
     await Promise.all(CDN_ASSETS.map(async (url) => {
       try {
         const res = await fetch(url, { mode: "no-cors" });
@@ -66,7 +71,7 @@ self.addEventListener("fetch", (event) => {
     const cached = await caches.match(event.request);
     if (cached) {
       // Refresca en segundo plano sin bloquear la respuesta actual
-      fetch(event.request).then((res) => {
+      fetch(event.request, { cache: "no-cache" }).then((res) => {
         if (res && (res.ok || res.type === "opaque")) {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, res));
         }
