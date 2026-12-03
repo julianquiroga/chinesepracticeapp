@@ -173,6 +173,7 @@ const UI_STRINGS = {
   selecciona_unidades_chars: { es: "Selecciona unidades en Opciones para practicar sus caracteres.", en: "Select units in Settings to practice their characters.", fr: "Sélectionnez des unités dans Options pour pratiquer leurs caractères." },
   ver_que_caracteres_domino: { es: "📊 Ver qué caracteres domino", en: "📊 See which characters I've mastered", fr: "📊 Voir les caractères que je maîtrise" },
   revelar_swipe: { es: "Revelar", en: "Reveal", fr: "Révéler" },
+  info_caracter: { es: "ficha del carácter", en: "character details", fr: "fiche du caractère" },
   info_btn: { es: "ℹ️ Info", en: "ℹ️ Info", fr: "ℹ️ Infos" },
   palabras_con_caracter: { es: "Palabras con este carácter", en: "Words with this character", fr: "Mots avec ce caractère" },
   back_vocab: { es: "← Vocabulario", en: "← Vocabulary", fr: "← Vocabulaire" },
@@ -229,7 +230,7 @@ const UI_STRINGS = {
   reproduciendo: { es: "Reproduciendo...", en: "Playing...", fr: "Lecture en cours..." },
   dominado: { es: "dominado", en: "mastered", fr: "maîtrisé" },
   speech_error: {
-    es: "⚠️ No se pudo reproducir el audio. Revisá que tu teléfono tenga instalada la voz de chino (Ajustes → Accesibilidad/Idiomas → Texto a voz).",
+    es: "⚠️ No se pudo reproducir el audio. Revisa que tu teléfono tenga instalada la voz de chino (Ajustes → Accesibilidad/Idiomas → Texto a voz).",
     en: "⚠️ Couldn't play the audio. Check that your phone has the Chinese voice installed (Settings → Accessibility/Languages → Text-to-speech).",
     fr: "⚠️ Impossible de lire l'audio. Vérifiez que votre téléphone a la voix chinoise installée (Réglages → Accessibilité/Langues → Synthèse vocale).",
   },
@@ -2481,9 +2482,9 @@ function App() {
               <p style={{ color: "#4CAF50", fontSize: 15, fontWeight: "bold", marginBottom: 12 }}>{t("completo", lang)}</p>
             )}
 
-            <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap", justifyContent: "center" }}>
+            <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap", justifyContent: "center" }}>
               <SpeakButton text={writeChar} speak={speak} speaking={speaking}
-                style={{ padding: "10px 16px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.06)", fontSize: 13 }} lang={lang} />
+                style={{ padding: "10px 11px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.06)", fontSize: 13 }} lang={lang} />
               <button onClick={() => {
                 if (writeWriterRef.current) {
                   setWriteComplete(false);
@@ -2503,7 +2504,7 @@ function App() {
                   });
                 }
               }} style={{
-                padding: "10px 16px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.2)",
+                padding: "10px 11px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.2)",
                 background: "rgba(255,255,255,0.06)", color: "#aaa", fontSize: 13, cursor: "pointer"
               }}>
                 <Lbl icon="repeat" size={15} gap={6}>{noEmoji(t("reiniciar", lang))}</Lbl>
@@ -2511,24 +2512,24 @@ function App() {
               <button onClick={() => {
                 if (writeWriterRef.current) writeWriterRef.current.animateCharacter();
               }} style={{
-                padding: "10px 16px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.2)",
+                padding: "10px 11px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.2)",
                 background: "rgba(255,255,255,0.06)", color: "#aaa", fontSize: 13, cursor: "pointer"
               }}>
                 <Lbl icon="bulb" size={15} gap={6}>{noEmoji(t("pista", lang))}</Lbl>
               </button>
               <button onClick={() => setWriteShowPinyin(s => !s)} style={{
-                padding: "10px 16px", borderRadius: 14, border: `1px solid ${writeShowPinyin ? "rgba(255,157,61,0.5)" : "rgba(255,255,255,0.2)"}`,
+                padding: "10px 11px", borderRadius: 14, border: `1px solid ${writeShowPinyin ? "rgba(255,157,61,0.5)" : "rgba(255,255,255,0.2)"}`,
                 background: writeShowPinyin ? "rgba(255,157,61,0.15)" : "rgba(255,255,255,0.06)",
                 color: writeShowPinyin ? "#FF9D3D" : "#aaa", fontSize: 13, cursor: "pointer"
               }}>
                 {t("pinyin_toggle", lang)}
               </button>
               <button onClick={() => setWriteInfoOpen(o => !o)} style={{
-                padding: "10px 16px", borderRadius: 14, border: `1px solid ${writeInfoOpen ? "rgba(77,208,225,0.5)" : "rgba(255,255,255,0.2)"}`,
+                flexBasis: "100%", padding: "10px 11px", borderRadius: 14, border: `1px solid ${writeInfoOpen ? "rgba(77,208,225,0.5)" : "rgba(255,255,255,0.2)"}`,
                 background: writeInfoOpen ? "rgba(77,208,225,0.15)" : "rgba(255,255,255,0.06)",
                 color: writeInfoOpen ? "#4DD0E1" : "#aaa", fontSize: 13, cursor: "pointer"
               }}>
-                {noEmoji(t("info_btn", lang))}
+                {noEmoji(t("info_btn", lang))} · {t("info_caracter", lang)}
               </button>
             </div>
 
@@ -2536,13 +2537,16 @@ function App() {
               <CharInfoPanel ch={writeChar} cards={ALL_CARDS} lang={lang} speak={speak} showPinyin={showPinyin} />
             )}
 
-            <button onClick={nextWriteChar} style={{
-              width: "100%", padding: "14px 0", borderRadius: 14, border: "none",
-              background: writeComplete ? GRAD_PRIMARY : "rgba(255,255,255,0.08)",
-              color: writeComplete ? "white" : "#888", fontSize: 14, fontWeight: "bold", cursor: "pointer"
-            }}>
-              {writeIdx + 1 >= writeDeck.length ? t("terminar", lang) : t("siguiente", lang)}
-            </button>
+            {/* Fijo al borde inferior: sigue visible aunque la ficha de info alargue la pantalla */}
+            <div style={{ position: "sticky", bottom: 0, zIndex: 10, width: "100%", padding: "10px 0 calc(12px + env(safe-area-inset-bottom, 0px))", background: "linear-gradient(to bottom, rgba(12,14,19,0), rgba(12,14,19,0.95) 30%)" }}>
+              <button onClick={nextWriteChar} style={{
+                width: "100%", padding: "14px 0", borderRadius: 14, border: "none",
+                background: writeComplete ? GRAD_PRIMARY : "#2a2f3a",
+                color: writeComplete ? "white" : "#9aa3b2", fontSize: 14, fontWeight: "bold", cursor: "pointer"
+              }}>
+                {writeIdx + 1 >= writeDeck.length ? t("terminar", lang) : t("siguiente", lang)}
+              </button>
+            </div>
           </div>
         </div>
       </div>
