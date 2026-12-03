@@ -1392,13 +1392,13 @@ function App() {
   const [writeShowPinyin, setWriteShowPinyin] = useState(false);
   // Ficha del carácter (pinyin, radical, palabras): se abre sola al completarlo o a pedido antes de escribir.
   const [writeInfoOpen, setWriteInfoOpen] = useState(false);
-  useEffect(() => { setWriteInfoOpen(false); }, [writeChar]);
   const writeTargetRef = useRef(null);
   const writeWriterRef = useRef(null);
 
   const writableChars = uniqueCharsFor(inSel, CARDS);
   const writeDueChars = writableChars.filter(ch => isDue(ch, charProgress));
   const writeChar = writeDeck[writeIdx];
+  useEffect(() => { setWriteInfoOpen(false); }, [writeChar]);
 
   const startWriting = (dueOnly = false) => {
     const source = dueOnly ? writeDueChars : writableChars;

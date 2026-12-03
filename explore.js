@@ -809,7 +809,8 @@ function CharInfoPanel({ ch, cards, lang, speak, showPinyin }) {
       .sort((a, b) => (a.zh === ch ? -1 : b.zh === ch ? 1 : a.zh.length - b.zh.length))
       .slice(0, 4);
   }, [ch, cards]);
-  const withEx = words.find(w => w.exZh);
+  // Ejemplo: de las palabras mostradas o, si no hay, de cualquier tarjeta cuya frase use el carácter.
+  const withEx = words.find(w => w.exZh) || (cards || []).find(c => c.exZh && c.exZh.includes(ch) && !splitDialogue(c.exZh));
   const pill = { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 18, border: "none", background: "rgba(255,255,255,0.08)", color: TEXT_2, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: FONT_UI };
   return (
     <div style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: CARD_BORDER, borderRadius: 18, padding: 14, marginBottom: 12, boxSizing: "border-box", textAlign: "left" }}>
