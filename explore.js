@@ -796,3 +796,58 @@ function GrammarOutline({ lang, onSearch }) {
     </div>
   );
 }
+
+// ---------- Escritura: ficha del carácter (pinyin, tono, radical/componentes, palabras) ----------
+function CharInfoPanel({ ch, cards, lang, speak, showPinyin }) {
+  const hanziInfo = useHanziInfo();
+  const py = (window.CHAR_PINYIN && window.CHAR_PINYIN[ch]) || "";
+  const tc = py ? toneChars(ch, py) : null;
+  const words = React.useMemo(() => {
+    const seen = new Set();
+    return (cards || [])
+      .filter(c => c.zh && c.zh.includes(ch) && !isPatternCard(c) && !seen.has(c.zh) && seen.add(c.zh))
+      .sort((a, b) => (a.zh === ch ? -1 : b.zh === ch ? 1 : a.zh.length - b.zh.length))
+      .slice(0, 4);
+  }, [ch, cards]);
+  const withEx = words.find(w => w.exZh);
+  const pill = { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 18, border: "none", background: "rgba(255,255,255,0.08)", color: TEXT_2, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: FONT_UI };
+  return (
+    <div style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: CARD_BORDER, borderRadius: 18, padding: 14, marginBottom: 12, boxSizing: "border-box", textAlign: "left" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <span style={{ fontSize: 48, fontWeight: 700, lineHeight: 1, color: tc ? TONE_COLORS_DARK[tc[0].tone] : "#fff" }}>{ch}</span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {py && <div style={{ fontSize: 20 }}>{renderPinyinTone(py, true)}</div>}
+          {tc && <div style={{ marginTop: 4 }}><ToneContour tone={tc[0].tone} /></div>}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
+          <button onClick={() => speak(ch)} style={pill}><Icon name="volume" size={14} />{t("audio_normal", lang)}</button>
+          <button onClick={() => speak(ch, 0.45)} style={pill}><Icon name="volume" size={14} />{t("audio_lento", lang)}</button>
+        </div>
+      </div>
+
+      {hanziInfo && <CharAnatomy zh={ch} py={py} lang={lang} info={hanziInfo} />}
+
+      {words.length > 0 && (
+        <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+          <p style={{ color: TEXT_3, fontSize: 12, margin: "0 0 8px" }}>{t("palabras_con_caracter", lang)}</p>
+          {words.map(w => (
+            <div key={w.id} style={{ display: "flex", alignItems: "baseline", gap: 10, padding: "6px 0" }}>
+              <span style={{ fontSize: 20, fontWeight: 700, minWidth: 56 }}><ToneHanzi zh={w.zh} py={w.py} /></span>
+              <span style={{ color: TEXT_3, fontSize: 13 }}>{renderPinyinTone(w.py, true)}</span>
+              <span style={{ color: TEXT_2, fontSize: 13, flex: 1, textAlign: "right" }}>{cardText(w, "es", lang)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {withEx && (
+        <div style={{ marginTop: 12, background: "rgba(255,255,255,0.05)", border: CARD_BORDER, borderRadius: 14, padding: 12 }}>
+          <div style={{ color: TEXT_3, fontSize: 12, marginBottom: 4 }}>{t("ejemplo_contexto", lang)}</div>
+          <div style={{ color: "#fff", fontSize: 17, fontWeight: 700, lineHeight: 1.4 }}>{withEx.exZh}</div>
+          {showPinyin && <div style={{ fontSize: 13, margin: "4px 0", fontStyle: "italic" }}>{renderPinyinTone(withEx.exPy, true)}</div>}
+          <div style={{ color: TEXT_2, fontSize: 14 }}>{cardText(withEx, "exEs", lang)}</div>
+        </div>
+      )}
+    </div>
+  );
+}

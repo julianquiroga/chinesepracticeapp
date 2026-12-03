@@ -173,6 +173,8 @@ const UI_STRINGS = {
   selecciona_unidades_chars: { es: "Selecciona unidades en Opciones para practicar sus caracteres.", en: "Select units in Settings to practice their characters.", fr: "Sélectionnez des unités dans Options pour pratiquer leurs caractères." },
   ver_que_caracteres_domino: { es: "📊 Ver qué caracteres domino", en: "📊 See which characters I've mastered", fr: "📊 Voir les caractères que je maîtrise" },
   revelar_swipe: { es: "Revelar", en: "Reveal", fr: "Révéler" },
+  info_btn: { es: "ℹ️ Info", en: "ℹ️ Info", fr: "ℹ️ Infos" },
+  palabras_con_caracter: { es: "Palabras con este carácter", en: "Words with this character", fr: "Mots avec ce caractère" },
   back_vocab: { es: "← Vocabulario", en: "← Vocabulary", fr: "← Vocabulaire" },
   vocab_title: { es: "🔤 Vocabulario", en: "🔤 Vocabulary", fr: "🔤 Vocabulaire" },
   vocab_desc: { es: "Estudia solo los términos de tus unidades seleccionadas — carácter, pinyin y significado, con una frase de ejemplo.", en: "Study just the terms from your selected units — character, pinyin and meaning, with an example sentence.", fr: "Étudiez seulement les termes de vos unités sélectionnées — caractère, pinyin et sens, avec une phrase d'exemple." },
@@ -1388,6 +1390,9 @@ function App() {
   const [writeComplete, setWriteComplete] = useState(false);
   const [writeStats, setWriteStats] = useState({ done: 0 });
   const [writeShowPinyin, setWriteShowPinyin] = useState(false);
+  // Ficha del carácter (pinyin, radical, palabras): se abre sola al completarlo o a pedido antes de escribir.
+  const [writeInfoOpen, setWriteInfoOpen] = useState(false);
+  useEffect(() => { setWriteInfoOpen(false); }, [writeChar]);
   const writeTargetRef = useRef(null);
   const writeWriterRef = useRef(null);
 
@@ -1436,6 +1441,7 @@ function App() {
       showHintAfterMisses: 2,
       onComplete: () => {
         setWriteComplete(true);
+        setWriteInfoOpen(true);
         setWriteStats(prev => ({ done: prev.done + 1 }));
         recordActivity(streak, setStreak);
         setCharProgress(prev => {
@@ -2475,7 +2481,7 @@ function App() {
               <p style={{ color: "#4CAF50", fontSize: 15, fontWeight: "bold", marginBottom: 12 }}>{t("completo", lang)}</p>
             )}
 
-            <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+            <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap", justifyContent: "center" }}>
               <SpeakButton text={writeChar} speak={speak} speaking={speaking}
                 style={{ padding: "10px 16px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.06)", fontSize: 13 }} lang={lang} />
               <button onClick={() => {
@@ -2485,6 +2491,7 @@ function App() {
                     showHintAfterMisses: 2,
                     onComplete: () => {
                       setWriteComplete(true);
+                      setWriteInfoOpen(true);
                       setWriteStats(prev => ({ done: prev.done + 1 }));
                       recordActivity(streak, setStreak);
                       setCharProgress(prev => {
@@ -2516,7 +2523,18 @@ function App() {
               }}>
                 {t("pinyin_toggle", lang)}
               </button>
+              <button onClick={() => setWriteInfoOpen(o => !o)} style={{
+                padding: "10px 16px", borderRadius: 14, border: `1px solid ${writeInfoOpen ? "rgba(77,208,225,0.5)" : "rgba(255,255,255,0.2)"}`,
+                background: writeInfoOpen ? "rgba(77,208,225,0.15)" : "rgba(255,255,255,0.06)",
+                color: writeInfoOpen ? "#4DD0E1" : "#aaa", fontSize: 13, cursor: "pointer"
+              }}>
+                {noEmoji(t("info_btn", lang))}
+              </button>
             </div>
+
+            {writeInfoOpen && (
+              <CharInfoPanel ch={writeChar} cards={ALL_CARDS} lang={lang} speak={speak} showPinyin={showPinyin} />
+            )}
 
             <button onClick={nextWriteChar} style={{
               width: "100%", padding: "14px 0", borderRadius: 14, border: "none",
