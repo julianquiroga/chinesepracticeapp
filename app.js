@@ -172,6 +172,7 @@ const UI_STRINGS = {
   caracteres_suffix: { es: "caracteres", en: "characters", fr: "caractères" },
   selecciona_unidades_chars: { es: "Selecciona unidades en Opciones para practicar sus caracteres.", en: "Select units in Settings to practice their characters.", fr: "Sélectionnez des unités dans Options pour pratiquer leurs caractères." },
   ver_que_caracteres_domino: { es: "📊 Ver qué caracteres domino", en: "📊 See which characters I've mastered", fr: "📊 Voir les caractères que je maîtrise" },
+  back_vocab: { es: "← Vocabulario", en: "← Vocabulary", fr: "← Vocabulaire" },
   vocab_title: { es: "🔤 Vocabulario", en: "🔤 Vocabulary", fr: "🔤 Vocabulaire" },
   vocab_desc: { es: "Estudia solo los términos de tus unidades seleccionadas — carácter, pinyin y significado, con una frase de ejemplo.", en: "Study just the terms from your selected units — character, pinyin and meaning, with an example sentence.", fr: "Étudiez seulement les termes de vos unités sélectionnées — caractère, pinyin et sens, avec une phrase d'exemple." },
   terminos_suffix: { es: "términos", en: "terms", fr: "termes" },
@@ -1084,12 +1085,14 @@ function RevealButton({ onClick, children, color = "#FF9D3D" }) {
 
 // Envoltorio de las pantallas "hub" de cada modo (Construir/Escritura/Vocabulario):
 // título centrado + descripción opcional + contenido propio + tabbar.
-function HubScreen({ title, titleColor, icon, description, mode, setMode, lang, children }) {
+function HubScreen({ title, titleColor, icon, description, mode, setMode, lang, onBack, backLabel, children }) {
   return (
     <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 16px", paddingBottom: "calc(20px + 76px + env(safe-area-inset-bottom, 0px))", fontFamily: FONT_UI }}>
       <div style={{ maxWidth: 480, width: "100%" }}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: 20 }}>
-          <span style={{ flex: 1 }} />
+          <span style={{ flex: 1 }}>
+            {onBack && <button onClick={onBack} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontFamily: FONT_UI, padding: "8px 4px", minHeight: 40 }}>{backLabel}</button>}
+          </span>
           <span style={{ color: titleColor, fontSize: 16, fontWeight: "bold", textAlign: "center" }}><Lbl icon={icon} size={19}>{noEmoji(title)}</Lbl></span>
           <span style={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
             <SettingsGearButton setMode={setMode} />
@@ -1167,6 +1170,33 @@ function App() {
     [groupBy, selectedLevels, hskTick]);
   const toggleLevel = (l) => setSelectedLevels(prev => prev.includes(l) ? prev.filter(x => x !== l) : [...prev, l]);
   const [mode, setMode] = useState("menu");
+  // Gesto/botón "atrás" del sistema (swipe desde el borde en Android/iOS): sube un
+  // nivel en la app en vez de salir. Siempre hay a lo sumo una entrada extra en el
+  // historial mientras no estemos en el menú.
+  const navRef = useRef({ marker: false, skip: false });
+  useEffect(() => {
+    const PARENT = {
+      explore: "vocabHub", hskLib: "vocabHub", patternDetail: "patterns",
+      build: "buildHub", buildResults: "buildHub", writing: "writingHub",
+    };
+    const onPop = () => {
+      const n = navRef.current;
+      if (n.skip) { n.skip = false; return; }
+      n.marker = false;
+      setMode(prev => PARENT[prev] || "menu");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    const n = navRef.current;
+    if (mode === "menu") {
+      if (n.marker) { n.marker = false; n.skip = true; window.history.back(); }
+    } else if (!n.marker) {
+      window.history.pushState({ nova: 1 }, "");
+      n.marker = true;
+    }
+  }, [mode]);
   const [masteryKind, setMasteryKind] = useState("vocab"); // "vocab" | "chars" — qué lista muestra la pantalla "Dominio"
   const [masteryFilter, setMasteryFilter] = useState("all"); // "all" | "mastered" | "learning" | "new"
   const [deck, setDeck] = useState([]);
@@ -1641,7 +1671,7 @@ function App() {
 
   const SWIPE_THRESHOLD = 90;
   const onCardPointerDown = (e) => {
-    if (!flipped || animating) return;
+    if (animating) return;
     // No capturar el puntero si el toque empezó en un botón/control interno
     // (Escuchar, Ver ejemplo, revelar pinyin/traducción) — capturarlo ahí le
     // roba el pointerup a ese botón y el click nunca llega a dispararse.
@@ -1658,6 +1688,13 @@ function App() {
     if (!dragging) return;
     setDragging(false);
     dragStartXRef.current = null;
+    if (!flipped) {
+      // Deslizar una tarjeta aún sin revelar: se revela y vuelve al centro;
+      // hay que deslizar de nuevo para calificarla.
+      setDragX(0);
+      if (Math.abs(dragX) > SWIPE_THRESHOLD) { haptic(8); setFlipped(true); }
+      return;
+    }
     if (dragX > SWIPE_THRESHOLD) {
       setDragX(600);
       rate(RATING.know);
@@ -2245,7 +2282,7 @@ function App() {
   );
 
   if (mode === "hskLib") return (
-    <HubScreen title={t("hsklib_title", lang)} icon="trophy" titleColor="#FFA726" mode="vocabHub" setMode={setMode} lang={lang}
+    <HubScreen title={t("hsklib_title", lang)} icon="trophy" titleColor="#FFA726" mode="vocabHub" setMode={setMode} lang={lang} onBack={() => setMode("vocabHub")} backLabel={t("back_vocab", lang)}
       description={t("hsklib_desc", lang)}>
       <HskLibrary lang={lang} speak={speak} statusOf={(id) => statusFor(id, progress)} showPinyin={showPinyin}
         onPractice={practiceWordStrokes} onStudy={studyOneCard} onStudyMissing={studyMissing} />
@@ -2253,7 +2290,7 @@ function App() {
   );
 
   if (mode === "explore") return (
-    <HubScreen title={t("explorar_title", lang)} icon="compass" titleColor="#26C6DA" mode="vocabHub" setMode={setMode} lang={lang}
+    <HubScreen title={t("explorar_title", lang)} icon="compass" titleColor="#26C6DA" mode="vocabHub" setMode={setMode} lang={lang} onBack={() => setMode("vocabHub")} backLabel={t("back_vocab", lang)}
       description={t("explorar_desc", lang)}>
       <ExploreScreen cards={vocabCards} lang={lang} speak={speak} statusOf={(id) => statusFor(id, progress)} showPinyin={showPinyin}
         onPractice={practiceWordStrokes} onStudy={studyOneCard} />
@@ -2782,7 +2819,7 @@ function App() {
             background: flipped ? color.bg : "linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.03))",
             borderRadius: 24, padding: "32px 24px", minHeight: 260,
             display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-            cursor: flipped ? (dragging ? "grabbing" : "grab") : "pointer",
+            cursor: dragging ? "grabbing" : flipped ? "grab" : "pointer",
             touchAction: "pan-y",
             borderTop: `1px solid ${flipped ? color.accent + "88" : "rgba(255,255,255,0.12)"}`,
             borderRight: `1px solid ${flipped ? color.accent + "88" : "rgba(255,255,255,0.12)"}`,
@@ -2795,9 +2832,13 @@ function App() {
           }}>
           {flipped && dragX !== 0 && (
             <span style={{
-              position: "absolute", top: 14, [dragX > 0 ? "right" : "left"]: 14,
-              fontSize: 13, fontWeight: "bold", fontFamily: FONT_UI,
+              position: "absolute", top: "50%", left: "50%", zIndex: 5,
+              transform: `translate(-50%, -50%) rotate(${dragX > 0 ? -10 : 10}deg)`,
+              fontSize: 26, fontWeight: "bold", fontFamily: FONT_UI, whiteSpace: "nowrap",
+              padding: "6px 16px", borderRadius: 12,
               color: dragX > 0 ? "#2E7D32" : "#C62828",
+              border: `3px solid ${dragX > 0 ? "#2E7D32" : "#C62828"}`,
+              background: "rgba(255,255,255,0.92)",
               opacity: Math.min(Math.abs(dragX) / SWIPE_THRESHOLD, 1),
               pointerEvents: "none"
             }}>
