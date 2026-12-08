@@ -1564,6 +1564,11 @@ window.ALL_CARDS = [
   { id: 1342, unit: 31, unitName: "📗 L3 · 📐 Pasatiempos y deportes", kind: "pattern", zh: "不太 + 喜欢/会 + V", py: "bú tài + xǐhuan/huì + V", es: "不太 + verbo suaviza la negación: 'no mucho'",
     exZh: "我不太会打网球。", exPy: "Wǒ bú tài huì dǎ wǎngqiú.", exEs: "No juego muy bien al tenis.", en: "不太 + verb softens a negation: 'not very'", exEn: "I'm not very good at tennis.", fr: "不太 + verbe adoucit la négation : « pas très »", exFr: "Je ne joue pas très bien au tennis." },
 
+  { id: 1383, unit: 31, unitName: "📗 L3 · 📐 Pasatiempos y deportes", kind: "pattern", zh: "先……，再……", py: "xiān … , zài …", es: "先 + A，再 + B indica el orden: primero A, luego B",
+    exZh: "下课以后，我先去银行，再去买东西。", exPy: "Xiàkè yǐhòu, wǒ xiān qù yínháng, zài qù mǎi dōngxi.", exEs: "Después de clase, primero voy al banco y luego a comprar.", en: "先 + A, 再 + B shows sequence: first A, then B", exEn: "After class, I'll go to the bank first, then go shopping.", fr: "先 + A，再 + B indique l'ordre : d'abord A, puis B", exFr: "Après les cours, je vais d'abord à la banque, puis faire des courses." },
+  { id: 1384, unit: 31, unitName: "📗 L3 · 📐 Pasatiempos y deportes", kind: "pattern", zh: "有 + 名词 + (要) + 动词", py: "yǒu + N + (yào) + V", es: "有 + sustantivo + (要) + verbo: 'tengo algo que hacer'",
+    exZh: "我有一件事要告诉你。", exPy: "Wǒ yǒu yí jiàn shì yào gàosu nǐ.", exEs: "Tengo algo que decirte.", en: "yǒu + noun + (yào) + verb: 'have something to do'", exEn: "I have something to tell you.", fr: "yǒu + nom + (yào) + verbe : « avoir quelque chose à faire »", exFr: "J'ai quelque chose à te dire." },
+
   // Vocabulario — unidad 13
   { id: 657, unit: 13, unitName: "📗 L2 · Cumpleaños", kind: "vocab", zh: "生日", py: "shēngrì", es: "cumpleaños",
     exZh: "张圆圆：麦克，你的生日是几月几号？", exPy: "Zhāng Yuányuan: Màikè, nǐ de shēngrì shì jǐ yuè jǐ hào?", exEs: "Zhang Yuanyuan: Mike, ¿en qué fecha es tu cumpleaños?", en: "birthday", exEn: "Zhang Yuanyuan: Mike, what's the date of your birthday?", fr: "anniversaire", exFr: "Zhang Yuanyuan : Mike, quelle est la date de ton anniversaire ?" },

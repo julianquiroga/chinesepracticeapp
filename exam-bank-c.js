@@ -141,4 +141,34 @@ Object.assign(window.EXAM_BANK, {
     [["这件衣服合适吗？", "Zhè jiàn yīfu héshì ma?", "¿Te queda bien esta ropa?", "Does this clothing fit?", "Ce vêtement te va-t-il ?"], ["有点儿小，有大一号的吗？", "Yǒudiǎnr xiǎo, yǒu dà yí hào de ma?", "Está un poco pequeña, ¿tienen una talla más grande?", "It's a bit small; do you have one size bigger?", "Il est un peu petit, en avez-vous un plus grand ?"]],
   ],
 },
+30: {
+  s: [
+    ["他是昨天到北京的。", "Tā shì zuótiān dào Běijīng de.", "Él llegó a Beijing ayer.", "He arrived in Beijing yesterday.", "Il est arrivé à Pékin hier."],
+    ["他病了三天了。", "Tā bìng le sān tiān le.", "Lleva tres días enfermo.", "He has been sick for three days.", "Il est malade depuis trois jours."],
+    ["今天有点儿冷。", "Jīntiān yǒudiǎnr lěng.", "Hoy hace un poco de frío.", "It's a bit cold today.", "Il fait un peu froid aujourd'hui."],
+    ["我来北京两个月了。", "Wǒ lái Běijīng liǎng ge yuè le.", "Llevo dos meses en Beijing.", "I've been in Beijing for two months.", "Je suis à Pékin depuis deux mois."],
+    ["我是去年买的这套房子。", "Wǒ shì qùnián mǎi de zhè tào fángzi.", "Compré esta casa el año pasado.", "I bought this house last year.", "J'ai acheté cette maison l'année dernière."],
+  ],
+  d: [
+    [["你怎么了？", "Nǐ zěnme le?", "¿Qué te pasa?", "What's wrong?", "Qu'est-ce qui ne va pas ?"], ["我头疼，还咳嗽。", "Wǒ tóu téng, hái késou.", "Me duele la cabeza y además toso.", "I have a headache, and I'm coughing too.", "J'ai mal à la tête et je tousse aussi."]],
+    [["什么时候开始的？", "Shénme shíhou kāishǐ de?", "¿Cuándo empezó?", "When did it start?", "Quand est-ce que ça a commencé ?"], ["昨天晚上开始的。", "Zuótiān wǎnshang kāishǐ de.", "Empezó ayer por la noche.", "It started last night.", "Ça a commencé hier soir."]],
+    [["发烧吗？", "Fāshāo ma?", "¿Tienes fiebre?", "Do you have a fever?", "Tu as de la fièvre ?"], ["三十八度五，感冒了。", "Sānshíbā dù wǔ, gǎnmào le.", "Treinta y ocho y medio, es un resfriado.", "38.5 degrees, it's a cold.", "38,5, c'est un rhume."]],
+    [["这种药怎么吃？", "Zhè zhǒng yào zěnme chī?", "¿Cómo se toma este medicamento?", "How do you take this medicine?", "Comment prend-on ce médicament ?"], ["一天一次，要饭前吃。", "Yì tiān yí cì, yào fàn qián chī.", "Una vez al día, antes de comer.", "Once a day, before meals.", "Une fois par jour, avant les repas."]],
+  ],
+},
+31: {
+  s: [
+    ["我有一件事要告诉你。", "Wǒ yǒu yí jiàn shì yào gàosu nǐ.", "Tengo algo que decirte.", "I have something to tell you.", "J'ai quelque chose à te dire."],
+    ["下午有客人要来。", "Xiàwǔ yǒu kèrén yào lái.", "Esta tarde vendrán invitados.", "Guests are coming this afternoon.", "Des invités viennent cet après-midi."],
+    ["我不太喜欢吃辣的。", "Wǒ bú tài xǐhuan chī là de.", "No me gusta mucho la comida picante.", "I don't really like spicy food.", "Je n'aime pas trop le piquant."],
+    ["下课以后，我先去银行，再去买东西。", "Xiàkè yǐhòu, wǒ xiān qù yínháng, zài qù mǎi dōngxi.", "Después de clase, primero voy al banco y luego a comprar.", "After class, I'll go to the bank first, then go shopping.", "Après les cours, je vais d'abord à la banque, puis faire des courses."],
+    ["我想先写作业，再去打网球。", "Wǒ xiǎng xiān xiě zuòyè, zài qù dǎ wǎngqiú.", "Quiero hacer la tarea primero y luego jugar al tenis.", "I want to do my homework first, then play tennis.", "Je veux d'abord faire mes devoirs, puis jouer au tennis."],
+  ],
+  d: [
+    [["你最近在忙什么？", "Nǐ zuìjìn zài máng shénme?", "¿En qué andas ocupado últimamente?", "What have you been busy with lately?", "À quoi es-tu occupé ces derniers temps ?"], ["我最近在学习京剧。", "Wǒ zuìjìn zài xuéxí jīngjù.", "Últimamente estoy aprendiendo ópera de Beijing.", "I've been learning Peking opera lately.", "J'apprends l'opéra de Pékin ces temps-ci."]],
+    [["你喜欢运动吗？", "Nǐ xǐhuan yùndòng ma?", "¿Te gusta el deporte?", "Do you like sports?", "Tu aimes le sport ?"], ["我喜欢打网球。", "Wǒ xǐhuan dǎ wǎngqiú.", "Me gusta jugar al tenis.", "I like playing tennis.", "J'aime jouer au tennis."]],
+    [["你能教我打网球吗？", "Nǐ néng jiāo wǒ dǎ wǎngqiú ma?", "¿Puedes enseñarme a jugar al tenis?", "Can you teach me to play tennis?", "Peux-tu m'apprendre à jouer au tennis ?"], ["可以啊。", "Kěyǐ a.", "¡Claro!", "Sure!", "Bien sûr !"]],
+    [["你能帮我转告她吗？", "Nǐ néng bāng wǒ zhuǎngào tā ma?", "¿Puedes transmitirle un mensaje de mi parte?", "Can you pass a message to her for me?", "Peux-tu lui transmettre un message de ma part ?"], ["好的，什么事儿？", "Hǎo de, shénme shìr?", "Claro, ¿de qué se trata?", "Sure, what is it?", "D'accord, de quoi s'agit-il ?"]],
+  ],
+},
 });
