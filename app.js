@@ -517,7 +517,7 @@ function shuffle(array) {
 // ---------- Preferencias guardadas (unidades, dirección, audio, pinyin, nivel) ----------
 const PREFS_KEY = "gwc_prefs_v1";
 const DEFAULT_PREFS = {
-  selectedUnits: [1,2,3,4,5,6,7,8,9,10,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29],
+  selectedUnits: [1,2,3,4,5,6,7,8,9,10,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],
   studyDir: "es→zh", // identificador interno, no se traduce — "es→zh" sigue significando "idioma de la UI → chino"
   showPinyin: true,
   autoPlay: true,
@@ -647,6 +647,8 @@ const UNIT_TOPICS = {
   27: { en: "Mail and packages", fr: "Courrier et colis" },
   28: { en: "Exchange rates and banking", fr: "Taux de change et banque" },
   29: { en: "Shopping for clothes", fr: "Achats de vêtements" },
+  30: { en: "Health and doctor visits", fr: "Santé et médecin" },
+  31: { en: "Hobbies and sports", fr: "Loisirs et sports" },
 };
 const UNIT30_TOPICS = {
   "Clasificadores": { en: "Classifiers", fr: "Classificateurs" },
@@ -665,7 +667,7 @@ function displayUnitName(card, lang) {
   if (!card) return "";
   if (lang === "es" || !lang) return card.unitName;
   const pattern = isPatternCard(card) ? "📐 " : "";
-  if (card.unit === 30) {
+  if (card.unit === 99) {
     const key = card.unitName.replace(/^📐 Patrón · /, "").trim();
     const topic = (UNIT30_TOPICS[key] && UNIT30_TOPICS[key][lang]) || key;
     return `📐 ${lang === "fr" ? "Motif" : "Pattern"} · ${topic}`;
@@ -681,14 +683,14 @@ function displayUnitName(card, lang) {
 // El contenido viene de 3 libros de texto distintos, cada uno con su propia
 // numeración de unidades dentro de la app: Libro 1 = unidades 1-10 (sin offset),
 // Libro 2 = unidades 13-22 (unidad visible = unidad - 12), Libro 3 = unidades
-// 23+ (unidad visible = unidad - 22). La unidad 30 es una pseudo-unidad de
+// 23+ (unidad visible = unidad - 22). La unidad 99 es una pseudo-unidad de
 // referencia cruzada y no pertenece a ningún libro. Punto único de esta lógica:
 // antes estaba duplicada (y desactualizada para el Libro 3) en varios lugares.
 function bookInfo(unit) {
   if (unit >= 1 && unit <= 10) return { book: 1, num: unit };
   if (unit >= 13 && unit <= 22) return { book: 2, num: unit - 12 };
-  if (unit >= 23 && unit !== 30) return { book: 3, num: unit - 22 };
-  return null; // unidad 30 (referencia) u otro caso fuera de los 3 libros
+  if (unit >= 23 && unit !== 99) return { book: 3, num: unit - 22 };
+  return null; // unidad 99 (referencia) u otro caso fuera de los 3 libros
 }
 
 const SCREEN_BG = "radial-gradient(120% 60% at 50% -10%, #212734 0%, #12151C 55%, #0C0E13 100%)";
@@ -768,12 +770,12 @@ function haptic(pattern) {
 const PATTERN_CATEGORIES = [
   { key: "medidas", icon: "📏", label: "Medidas y cantidades", color: "#FF6B35", ids: [40,41,250,251,181,182,183,254,162,163,314,315,316,317,318,319,320,321,322,323,324,325,327,328,329,330,331,332,333,334,335,336,337,338,339,340,341,342,343,344,345,346,347,348,349,350,351,352,353] },
   { key: "posesion", icon: "🔑", label: "的 y posesión", color: "#7B1FA2", ids: [157,158,247,248,252,354,355,356,357,358,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373] },
-  { key: "tiempo", icon: "⏰", label: "Tiempo", color: "#00695C", ids: [42,125,126,127,180,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,584,629,1184] },
+  { key: "tiempo", icon: "⏰", label: "Tiempo", color: "#00695C", ids: [42,125,126,127,180,374,375,376,377,378,379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,584,629,1184,1320,1321,1341] },
   { key: "poder", icon: "🚦", label: "Poder y permiso", color: "#1565C0", ids: [124,164,253,286,394,395,396,397,398,400,401,402,403,404,405,406,407,408,583,600,628,656] },
   { key: "ubicacion", icon: "🧭", label: "Ubicación y dirección", color: "#2E7D32", ids: [173,174,175,223,224,225,226,269,270,271,272,222,410,411,412,413,414,415,416,417,418,419,420,421,422,423,424,425,426,427,428,429,430,431,432,433,434,435,436,437,438,439,440,441,442,443,444,445,446,447,448,449,450,451,452,453,454,455,456,457,1183] },
   { key: "preguntas", icon: "❓", label: "Preguntas especiales", color: "#C62828", ids: [170,171,172,176,268,273,166,458,459,460,461,462,463,464,465,466,467,468,469,470,471,472,473,474,475,476,477,478,479,480,481,482,483,484,485,613,655,1254] },
-  { key: "matices", icon: "🔀", label: "Palabras que se confunden", color: "#AD1457", ids: [184,185,227,228,229,249,285,255,486,487,488,490,492,493,494,495,496,497,498,499,500,501,502,503,505,506,507,508,509,510,511,512,513,514,515,516,517,599,612,627] },
-  { key: "estructura", icon: "✍️", label: "Estructura de oración", color: "#558B2F", ids: [165,169,298,299,312,313,518,519,520,521,522,523,524,525,526,527,528,529,530,531,532,533,534,535,536,537,538,539,540,541,601,615,641,642,643,1171,1172,1253,1267,1268,614] },
+  { key: "matices", icon: "🔀", label: "Palabras que se confunden", color: "#AD1457", ids: [184,185,227,228,229,249,285,255,486,487,488,490,492,493,494,495,496,497,498,499,500,501,502,503,505,506,507,508,509,510,511,512,513,514,515,516,517,599,612,627,1319,1342] },
+  { key: "estructura", icon: "✍️", label: "Estructura de oración", color: "#558B2F", ids: [165,169,298,299,312,313,518,519,520,521,522,523,524,525,526,527,528,529,530,531,532,533,534,535,536,537,538,539,540,541,601,615,641,642,643,1171,1172,1253,1267,1268,614,1340] },
   { key: "tonos", icon: "🔤", label: "Tonos y radicales", color: "#5E35B1", ids: [159,160,161,130,167,168,177,178,179,230,256,257] },
   { key: "clasificadores", icon: "🔢", label: "量词 · Measure words", color: "#F9A825", ids: [542,543,544,545,546,547,548,549,550,551,552,554,555,556,557,558,559,560,561,562,563,564,565,566,567] },
 ];
@@ -1275,8 +1277,8 @@ function App() {
   const [patternNavIds, setPatternNavIds] = useState([]);
   const [openPatternId, setOpenPatternId] = useState(null);
 
-  // Estructuras de gramática "reales" (sin las variantes de práctica de la unidad 30) dentro de la selección.
-  const grammarCards = ALL_CARDS.filter(c => isPatternCard(c) && c.unit !== 30 && !grammarHidden.has(c.id) && inSel(c));
+  // Estructuras de gramática "reales" (sin las variantes de práctica de la unidad 99) dentro de la selección.
+  const grammarCards = ALL_CARDS.filter(c => isPatternCard(c) && c.unit !== 99 && !grammarHidden.has(c.id) && inSel(c));
   const openPattern = (card, list) => {
     setPatternNavIds(list.map(c => c.id));
     setOpenPatternId(card.id);
@@ -2824,7 +2826,7 @@ function App() {
           <button onClick={() => setMode("menu")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
           <span style={{ color: TEXT_2, fontSize: 13 }}>{currentIdx + 1} / {deck.length}</span>
           <span style={{ color: TEXT_2, fontSize: 12, background: "rgba(255,255,255,0.08)", padding: "4px 12px", borderRadius: 20, fontWeight: "bold" }}>
-            <Lbl gap={6}><LevelDot color={color.light || color.accent} />{groupBy === "hsk" || card.hskExtra ? hskShort(cardHsk(card)) : card.unit <= 10 || card.unit === 30 ? displayUnitName(card, lang) : (() => { const b = bookInfo(card.unit); return b ? `L${b.book} · U${b.num}` : displayUnitName(card, lang); })()}</Lbl>
+            <Lbl gap={6}><LevelDot color={color.light || color.accent} />{groupBy === "hsk" || card.hskExtra ? hskShort(cardHsk(card)) : card.unit <= 10 || card.unit === 99 ? displayUnitName(card, lang) : (() => { const b = bookInfo(card.unit); return b ? `L${b.book} · U${b.num}` : displayUnitName(card, lang); })()}</Lbl>
           </span>
         </div>
 

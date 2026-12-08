@@ -26,18 +26,18 @@ ALL_CARDS.forEach(c => {
   });
 });
 
-// 3. UNIT_COLORS cubre todas las unidades excepto 30 (pseudo-unidad de referencia cruzada)
+// 3. UNIT_COLORS cubre todas las unidades excepto 99 (pseudo-unidad de referencia cruzada)
 const units = [...new Set(ALL_CARDS.map(c => c.unit))];
-units.filter(u => u !== 30 && !UNIT_COLORS[u]).forEach(u => fail(`unidad ${u}: falta UNIT_COLORS`));
+units.filter(u => u !== 99 && !UNIT_COLORS[u]).forEach(u => fail(`unidad ${u}: falta UNIT_COLORS`));
 
-// 4. Cada unidad debe caer en uno de los 3 libros conocidos (o ser la unidad 30 de referencia).
+// 4. Cada unidad debe caer en uno de los 3 libros conocidos (o ser la unidad 99 de referencia).
 //    Si esto falla, revisar bookInfo() en app.js — es el único lugar que debería
 //    necesitar tocarse al agregar un libro nuevo.
 units.forEach(u => {
   const inBook1 = u >= 1 && u <= 10;
   const inBook2 = u >= 13 && u <= 22;
-  const inBook3 = u >= 23 && u !== 30;
-  if (u !== 30 && !inBook1 && !inBook2 && !inBook3) fail(`unidad ${u}: no cae en ningún libro conocido (revisar bookInfo en app.js)`);
+  const inBook3 = u >= 23 && u !== 99;
+  if (u !== 99 && !inBook1 && !inBook2 && !inBook3) fail(`unidad ${u}: no cae en ningún libro conocido (revisar bookInfo en app.js)`);
 });
 
 // 5. PATTERN_CATEGORIES (definida en app.js) — se extrae como literal de array,

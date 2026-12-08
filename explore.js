@@ -298,7 +298,7 @@ function grammarPool() {
   if (GRAMMAR_POOL) return GRAMMAR_POOL;
   const set = new Set();
   ALL_CARDS.forEach(c => {
-    if (!/📐/.test(c.unitName || "") || c.unit === 30) return;
+    if (!/📐/.test(c.unitName || "") || c.unit === 99) return;
     const parts = formulaParts(c.zh);
     if (parts) parts.forEach(p => fixedTokens(p).forEach(w => { if (w.length <= 2) set.add(w); }));
   });
