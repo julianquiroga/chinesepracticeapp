@@ -1,7 +1,7 @@
 // Service worker: cachea los recursos de la app para que funcione sin conexión
 // después de la primera carga (útil para practicar sin datos/wifi). Estrategia:
 // stale-while-revalidate — sirve de caché al instante y refresca en segundo plano.
-const CACHE_NAME = "gwc-v22";
+const CACHE_NAME = "gwc-v23";
 
 const SAME_ORIGIN_ASSETS = [
   "./",
@@ -9,6 +9,7 @@ const SAME_ORIGIN_ASSETS = [
   "./app.js",
   "./explore.js",
   "./exam.js",
+  "./unit-guide.js",
   "./exam-bank-a.js",
   "./exam-bank-b.js",
   "./exam-bank-c.js",

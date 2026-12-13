@@ -1299,6 +1299,24 @@ function App() {
     setMode("study");
   };
 
+  // ---------- Guía de estudio por unidad ----------
+  const [guideExamUnit, setGuideExamUnit] = useState(null);
+  const guidePractice = (kind, arg) => {
+    if (kind === "pattern") {
+      const card = ALL_CARDS.find(c => c.id === arg);
+      if (card) openPattern(card, [card]);
+    } else if (kind === "study") {
+      const list = shuffle(STUDY_CARDS.filter(c => c.unit === arg));
+      if (!list.length) return;
+      setDeck(list); setCurrentIdx(0); setFlipped(false); setShowExample(false); setRatings({}); setMode("study");
+    } else if (kind === "patterns") {
+      const list = ALL_CARDS.filter(c => c.unit === arg && isPatternCard(c));
+      if (list.length) practicePatterns(list);
+    } else if (kind === "exam") {
+      setGuideExamUnit(arg); setMode("guideExam");
+    }
+  };
+
   const startReviewToday = () => {
     const shuffled = shuffle(dueCards);
     setDeck(shuffled);
@@ -1855,6 +1873,14 @@ function App() {
             <span style={{ fontSize: 11, opacity: 0.85 }}>{grammarCards.length}</span>
           </button>
 
+          <button onClick={() => setMode("guide")} style={{
+            gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(77,208,225,0.4)",
+            background: "rgba(77,208,225,0.08)", color: "#4DD0E1", fontSize: 14, fontWeight: "bold",
+            cursor: "pointer", fontFamily: FONT_UI
+          }}>
+            <Lbl icon="bulb" size={18}>Guía de estudio · Libro 3</Lbl>
+          </button>
+
           <button onClick={() => setMode("exam")} style={{
             gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(255,157,61,0.4)",
             background: "rgba(255,157,61,0.08)", color: "#FF9D3D", fontSize: 14, fontWeight: "bold",
@@ -1878,6 +1904,13 @@ function App() {
   );
 
   // Pantalla de opciones: dirección, audio, pinyin, selector de unidades, reiniciar progreso
+  if (mode === "guide") return (
+    <GuideScreen lang={lang} setMode={setMode} speak={speak} onExit={() => setMode("menu")} onPractice={guidePractice} />
+  );
+  if (mode === "guideExam") return (
+    <ExamScreen cards={STUDY_CARDS.filter(c => c.unit === guideExamUnit)} lang={lang} showPinyin={showPinyin} onExit={() => setMode("guide")} />
+  );
+
   if (mode === "exam") return (
     <ExamScreen cards={STUDY_CARDS.filter(inSel)} lang={lang} showPinyin={showPinyin} onExit={() => setMode("menu")} />
   );
