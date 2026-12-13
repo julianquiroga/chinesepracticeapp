@@ -171,4 +171,19 @@ Object.assign(window.EXAM_BANK, {
     [["你能帮我转告她吗？", "Nǐ néng bāng wǒ zhuǎngào tā ma?", "¿Puedes transmitirle un mensaje de mi parte?", "Can you pass a message to her for me?", "Peux-tu lui transmettre un message de ma part ?"], ["好的，什么事儿？", "Hǎo de, shénme shìr?", "Claro, ¿de qué se trata?", "Sure, what is it?", "D'accord, de quoi s'agit-il ?"]],
   ],
 },
+32: {
+  s: [
+    ["我去过那家饭馆儿。", "Wǒ qùguo nà jiā fànguǎnr.", "He ido a ese restaurante.", "I've been to that restaurant.", "Je suis déjà allé dans ce restaurant."],
+    ["弟弟从来没去过上海。", "Dìdi cónglái méi qùguo Shànghǎi.", "Mi hermano menor nunca ha ido a Shanghái.", "My younger brother has never been to Shanghai.", "Mon petit frère n'est jamais allé à Shanghai."],
+    ["我没寄过特快专递。", "Wǒ méi jìguo tèkuài zhuāndì.", "Nunca he enviado un paquete exprés.", "I've never sent an express package.", "Je n'ai jamais envoyé de colis express."],
+    ["我去过两次古玩城。", "Wǒ qùguo liǎng cì Gǔwán Chéng.", "He ido dos veces a la Ciudad de las Antigüedades.", "I've been to Antique City twice.", "Je suis allé deux fois à la Cité des antiquités."],
+    ["来中国以后，我给他寄过两封信。", "Lái Zhōngguó yǐhòu, wǒ gěi tā jìguo liǎng fēng xìn.", "Desde que vine a China, le he enviado dos cartas.", "Since coming to China, I've sent him two letters.", "Depuis que je suis en Chine, je lui ai envoyé deux lettres."],
+  ],
+  d: [
+    [["你参加过健美操比赛吗？", "Nǐ cānjiāguo jiànměicāo bǐsài ma?", "¿Has participado en alguna competencia de aeróbicos?", "Have you ever taken part in an aerobics competition?", "As-tu déjà participé à une compétition d'aérobic ?"], ["没参加过。", "Méi cānjiāguo.", "No, nunca.", "No, I haven't.", "Non, jamais."]],
+    [["你以前受过伤吗？", "Nǐ yǐqián shòuguo shāng ma?", "¿Te has lesionado alguna vez?", "Have you ever been injured?", "Tu t'es déjà blessé ?"], ["受过，我踢足球的时候受过伤。", "Shòuguo, wǒ tī zúqiú de shíhou shòuguo shāng.", "Sí, me lesioné jugando al fútbol.", "Yes, I got hurt playing football.", "Oui, je me suis blessé en jouant au football."]],
+    [["你看过中国的武打片吗？", "Nǐ kànguo Zhōngguó de wǔdǎpiàn ma?", "¿Has visto películas chinas de kung-fu?", "Have you seen Chinese kung fu films?", "Tu as déjà vu des films d'arts martiaux chinois ?"], ["看过一些，但是都是DVD。", "Kànguo yìxiē, dànshì dōu shì DVD.", "He visto algunas, pero todas en DVD.", "I've seen a few, but all on DVD.", "J'en ai vu quelques-uns, mais tous en DVD."]],
+    [["来中国以前，你做过什么工作？", "Lái Zhōngguó yǐqián, nǐ zuòguo shénme gōngzuò?", "Antes de venir a China, ¿en qué trabajaste?", "What work did you do before coming to China?", "Avant de venir en Chine, quel travail as-tu fait ?"], ["我当过记者。", "Wǒ dāngguo jìzhě.", "Fui periodista.", "I used to be a reporter.", "J'ai été journaliste."]],
+  ],
+},
 });
