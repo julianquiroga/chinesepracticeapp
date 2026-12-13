@@ -1,0 +1,516 @@
+// Guías de estudio — Libro 3, unidades 6–9 (unidades 28–31 en la app).
+// Fuente: Key Points + Grammar del workbook y diálogos del libro de texto.
+Object.assign(window.UNIT_GUIDES, {
+  28: {
+    num: 6,
+    zh: "今天的汇率是多少",
+    py: "Jīntiān de huìlǜ shì duōshao",
+    es: "¿Cuál es el tipo de cambio de hoy?",
+    subject: "Cambiar, depositar y retirar dinero.",
+    goals: "Decir brevemente lo que quieres hacer en un banco y entender las expresiones habituales.",
+    focal: [
+      { fn: "Preguntar el tipo de cambio", items: [
+        { zh: "今天美元和人民币的汇率是多少？", py: "Jīntiān měiyuán hé rénmínbì de huìlǜ shì duōshao?", es: "¿Cuál es hoy el tipo de cambio entre dólar y yuan?" },
+      ] },
+      { fn: "Decir el tipo de cambio", items: [
+        { zh: "100美元换人民币826.44元。", py: "Yìbǎi měiyuán huàn rénmínbì bā'èrliù diǎn sì sì yuán.", es: "100 dólares se cambian por 826,44 yuanes." },
+      ] },
+      { fn: "Depositar dinero", items: [
+        { zh: "我存1800美元。", py: "Wǒ cún yìqiān bābǎi měiyuán.", es: "Deposito 1800 dólares." },
+      ] },
+      { fn: "Pedir que hagan algo", items: [
+        { zh: "请收好。", py: "Qǐng shōuhǎo.", es: "Guárdelo bien, por favor." },
+      ] },
+    ],
+    dialogues: [
+      { title: "Lección 1 · En un cibercafé: el tipo de cambio", lines: [
+        { who: "山口", zh: "金先生！你也来上网？", py: "Jīn xiānsheng! Nǐ yě lái shàngwǎng?", es: "¡Sr. Kim! ¿Tú también vienes a conectarte?" },
+        { who: "金太成", zh: "是啊，我来看看美元和人民币的汇率。", py: "Shì a, wǒ lái kànkan měiyuán hé rénmínbì de huìlǜ.", es: "Sí, vengo a ver el tipo de cambio entre dólar y yuan." },
+        { who: "山口", zh: "今天美元和人民币的汇率是多少？", py: "Jīntiān měiyuán hé rénmínbì de huìlǜ shì duōshao?", es: "¿A cuánto está hoy el dólar frente al yuan?" },
+        { who: "金太成", zh: "100美元换人民币826.44元。", py: "Yìbǎi měiyuán huàn rénmínbì bā'èrliù diǎn sì sì yuán.", es: "100 dólares son 826,44 yuanes." },
+        { who: "山口", zh: "我看看日元和人民币的汇率。", py: "Wǒ kànkan rìyuán hé rénmínbì de huìlǜ.", es: "Voy a ver el cambio entre yen y yuan." },
+        { who: "金太成", zh: "日元和人民币的汇率是多少？", py: "Rìyuán hé rénmínbì de huìlǜ shì duōshao?", es: "¿A cuánto está el yen frente al yuan?" },
+        { who: "山口", zh: "等一下儿。100日元换人民币7.54元。", py: "Děng yíxiàr. Yìbǎi rìyuán huàn rénmínbì qī diǎn wǔ sì yuán.", es: "Espera un momento. 100 yenes son 7,54 yuanes." },
+        { who: "金太成", zh: "噢，跟昨天一样。", py: "Ō, gēn zuótiān yíyàng.", es: "Ah, igual que ayer." },
+      ] },
+      { title: "Lección 2 · En el banco: cambiar dinero", lines: [
+        { who: "工作人员", zh: "您好！", py: "Nín hǎo!", es: "¡Buenos días!" },
+        { who: "玛丽", zh: "您好，我想换钱。", py: "Nín hǎo, wǒ xiǎng huàn qián.", es: "Hola, quiero cambiar dinero." },
+        { who: "工作人员", zh: "请问，您换什么钱？", py: "Qǐngwèn, nín huàn shénme qián?", es: "¿Qué moneda quiere cambiar?" },
+        { who: "玛丽", zh: "欧元换人民币。请问今天的汇率是多少？", py: "Ōuyuán huàn rénmínbì. Qǐngwèn jīntiān de huìlǜ shì duōshao?", es: "Euros a yuanes. ¿A cuánto está el cambio hoy?" },
+        { who: "工作人员", zh: "100欧元换人民币985块7毛8。", py: "Yìbǎi ōuyuán huàn rénmínbì jiǔbǎi bāshíwǔ kuài qī máo bā.", es: "100 euros son 985 yuanes con 78 centavos." },
+        { who: "玛丽", zh: "我换200欧元。", py: "Wǒ huàn èrbǎi ōuyuán.", es: "Cambio 200 euros." },
+        { who: "工作人员", zh: "请稍等。200欧元换1971块5毛6，请您数一下儿。", py: "Qǐng shāo děng. Èrbǎi ōuyuán huàn yìqiān jiǔbǎi qīshíyī kuài wǔ máo liù, qǐng nín shǔ yíxiàr.", es: "Espere un momento. 200 euros son 1971 yuanes con 56; por favor cuéntelos." },
+        { who: "玛丽", zh: "对了。", py: "Duì le.", es: "Está bien." },
+        { who: "工作人员", zh: "请收好，再见。", py: "Qǐng shōuhǎo, zàijiàn.", es: "Guárdelo bien. Adiós." },
+        { who: "玛丽", zh: "再见。", py: "Zàijiàn.", es: "Adiós." },
+      ] },
+      { title: "Lección 3 · En el banco: depositar dinero", lines: [
+        { who: "工作人员", zh: "您好！", py: "Nín hǎo!", es: "¡Buenos días!" },
+        { who: "麦克", zh: "您好！我想存钱。", py: "Nín hǎo! Wǒ xiǎng cúnqián.", es: "Hola, quiero depositar dinero." },
+        { who: "工作人员", zh: "您存外币还是人民币？", py: "Nín cún wàibì háishi rénmínbì?", es: "¿Moneda extranjera o yuanes?" },
+        { who: "麦克", zh: "外币。我存美元。", py: "Wàibì. Wǒ cún měiyuán.", es: "Moneda extranjera. Dólares." },
+        { who: "工作人员", zh: "您有存折吗？", py: "Nín yǒu cúnzhé ma?", es: "¿Tiene libreta de ahorros?" },
+        { who: "麦克", zh: "没有，我要办一个存折。", py: "Méiyǒu, wǒ yào bàn yí ge cúnzhé.", es: "No, quiero abrir una." },
+        { who: "工作人员", zh: "您带护照了吗？", py: "Nín dài hùzhào le ma?", es: "¿Trajo su pasaporte?" },
+        { who: "麦克", zh: "带了，在这儿。", py: "Dài le, zài zhèr.", es: "Sí, aquí está." },
+        { who: "工作人员", zh: "您要不要密码？", py: "Nín yào bu yào mìmǎ?", es: "¿Quiere ponerle contraseña?" },
+        { who: "麦克", zh: "密码？哦，要。", py: "Mìmǎ? Ò, yào.", es: "¿Contraseña? Ah, sí." },
+        { who: "工作人员", zh: "您存多少？", py: "Nín cún duōshao?", es: "¿Cuánto deposita?" },
+        { who: "麦克", zh: "我存1800美元。", py: "Wǒ cún yìqiān bābǎi měiyuán.", es: "Deposito 1800 dólares." },
+        { who: "工作人员", zh: "这是存折，请收好。", py: "Zhè shì cúnzhé, qǐng shōuhǎo.", es: "Esta es su libreta; guárdela bien." },
+        { who: "麦克", zh: "请问，我来取钱的时候，也要带护照吗？", py: "Qǐngwèn, wǒ lái qǔqián de shíhou, yě yào dài hùzhào ma?", es: "Perdone, cuando venga a retirar dinero, ¿también debo traer el pasaporte?" },
+        { who: "工作人员", zh: "不用。", py: "Búyòng.", es: "No hace falta." },
+        { who: "麦克", zh: "谢谢。再见！", py: "Xièxie. Zàijiàn!", es: "Gracias. ¡Adiós!" },
+      ] },
+    ],
+    grammar: [
+      {
+        title: "1 · 跟……一样 («igual que…»)",
+        formula: "A + 跟 + B + 一样",
+        explain: "Compara dos cosas y dice que son iguales. La negación es 跟……不一样.",
+        examples: [
+          { zh: "我买的词典跟麦克的一样。", py: "Wǒ mǎi de cídiǎn gēn Màikè de yíyàng.", es: "El diccionario que compré es igual al de Mike." },
+          { zh: "今天的气温跟昨天一样。", py: "Jīntiān de qìwēn gēn zuótiān yíyàng.", es: "La temperatura de hoy es igual que la de ayer." },
+          { zh: "噢，跟昨天一样。", py: "Ō, gēn zuótiān yíyàng.", es: "Ah, igual que ayer." },
+        ],
+        notes: [
+          "Se puede añadir un adjetivo: 他跟我一样高 (es tan alto como yo).",
+          "Ejercicio típico: 这个包是红色的，那个包也是红色的 → 这个包跟那个包一样.",
+        ],
+        patternId: 1253,
+      },
+      {
+        title: "2 · ……的时候 («cuando…»)",
+        formula: "Verbo (+ Objeto) + 的时候 + oración principal",
+        explain: "Marca el momento en que ocurre algo. La parte con 的时候 va antes de la oración principal (o tras el sujeto).",
+        examples: [
+          { zh: "开车的时候不能打电话。", py: "Kāi chē de shíhou bù néng dǎ diànhuà.", es: "No se puede hablar por teléfono cuando se conduce." },
+          { zh: "你想去的时候告诉我。", py: "Nǐ xiǎng qù de shíhou gàosu wǒ.", es: "Avísame cuando quieras ir." },
+          { zh: "我来取钱的时候，也要带护照吗？", py: "Wǒ lái qǔqián de shíhou, yě yào dài hùzhào ma?", es: "Cuando venga a retirar dinero, ¿también debo traer el pasaporte?" },
+        ],
+      },
+      {
+        title: "3 · Expresiones del banco y el dinero",
+        formula: "换 · 存 · 取 · 办 · 请 + Verbo",
+        explain: "Frases que se repiten en los diálogos.",
+        examples: [
+          { zh: "100美元换人民币826.44元。", py: "Yìbǎi měiyuán huàn rénmínbì bā'èrliù diǎn sì sì yuán.", es: "100 dólares se cambian por 826,44 yuanes. (A换B)" },
+          { zh: "985块7毛8", py: "jiǔbǎi bāshíwǔ kuài qī máo bā", es: "985 yuanes con 78 (块 = yuan, 毛 = 1/10 de yuan)" },
+          { zh: "请您数一下儿。", py: "Qǐng nín shǔ yíxiàr.", es: "Cuéntelo, por favor. (请 + Verbo + 一下儿)" },
+        ],
+        notes: ["要不要……？ = «¿quiere…?» (pregunta afirmativa-negativa): 您要不要密码？"],
+        patternId: 1254,
+      },
+    ],
+    vocabGroups: [
+      { name: "Dinero", words: ["汇率", "美元", "日元", "欧元", "外币", "毛", "数"] },
+      { name: "Operaciones", words: ["换", "存钱", "存", "取钱", "办", "收", "存折", "密码"] },
+      { name: "Otras", words: ["昨天", "一样"] },
+    ],
+    chars: [
+      { c: "汇", m: "reunir (汇率: tipo de cambio)" }, { c: "率", m: "tasa" }, { c: "昨", m: "ayer" },
+      { c: "欧", m: "Europa (欧元)" }, { c: "存", m: "depositar" }, { c: "折", m: "doblar (存折: libreta)" },
+      { c: "办", m: "gestionar, hacer" }, { c: "密", m: "secreto, denso (密码)" },
+    ],
+    phonetics: [
+      "Repaso de finales: ua, uo, uai, uei.",
+    ],
+    radicals: [
+      { r: "欠", name: "qiànzìpáng (bostezar, deber)", ex: "次 欢 歌 欧" },
+    ],
+    examTips: [
+      "跟……一样 se usa para completar diálogos de comparación (今天的气温跟昨天一样).",
+      "……的时候: practica colocarlo en la oración (开车的时候, 取钱的时候).",
+      "Números de dinero: 块 / 毛 y las preguntas 汇率是多少？",
+    ],
+  },
+
+  29: {
+    num: 7,
+    zh: "这件衣服对年轻人不合适",
+    py: "Zhè jiàn yīfu duì niánqīngrén bù héshì",
+    es: "Esta ropa no es adecuada para jóvenes",
+    subject: "Ir de compras.",
+    goals: "Contar tus hábitos de compra y dominar expresiones para elegir ropa.",
+    focal: [
+      { fn: "Expresar incertidumbre", items: [
+        { zh: "不一定。", py: "Bù yídìng.", es: "No necesariamente." },
+      ] },
+      { fn: "Hacer una sugerencia", items: [
+        { zh: "我建议你不要买。", py: "Wǒ jiànyì nǐ búyào mǎi.", es: "Te sugiero que no la compres." },
+      ] },
+      { fn: "Preguntar cómo se suele hacer algo", items: [
+        { zh: "你一般去哪儿买衣服？", py: "Nǐ yìbān qù nǎr mǎi yīfu?", es: "¿Dónde sueles comprar ropa?" },
+      ] },
+      { fn: "Decir que algo no es adecuado para alguien", items: [
+        { zh: "这件衣服对年轻人不合适。", py: "Zhè jiàn yīfu duì niánqīngrén bù héshì.", es: "Esta ropa no es adecuada para jóvenes." },
+      ] },
+    ],
+    dialogues: [
+      { title: "Lección 1 · En unos grandes almacenes", lines: [
+        { who: "玛丽", zh: "赵老师，您常来百货商场买衣服吗？", py: "Zhào lǎoshī, nín cháng lái bǎihuò shāngchǎng mǎi yīfu ma?", es: "Profesora Zhao, ¿viene a menudo a los almacenes a comprar ropa?" },
+        { who: "赵玉兰", zh: "不常来，你呢？", py: "Bù cháng lái, nǐ ne?", es: "No mucho, ¿y tú?" },
+        { who: "玛丽", zh: "我喜欢在百货商场买衣服。赵老师，您一般去哪儿买衣服？", py: "Wǒ xǐhuan zài bǎihuò shāngchǎng mǎi yīfu. Zhào lǎoshī, nín yìbān qù nǎr mǎi yīfu?", es: "A mí me gusta comprar ropa en los almacenes. Profesora Zhao, ¿dónde suele comprar la suya?" },
+        { who: "赵玉兰", zh: "我一般去专卖店，有时候定做。", py: "Wǒ yìbān qù zhuānmàidiàn, yǒu shíhou dìngzuò.", es: "Normalmente voy a tiendas especializadas y a veces la mando hacer a medida." },
+        { who: "玛丽", zh: "定做是不是很贵？", py: "Dìngzuò shì bu shì hěn guì?", es: "¿Hacerla a medida es muy caro?" },
+        { who: "赵玉兰", zh: "不一定，有时候跟买衣服差不多。", py: "Bù yídìng, yǒu shíhou gēn mǎi yīfu chàbuduō.", es: "No necesariamente; a veces cuesta casi lo mismo que comprarla." },
+        { who: "玛丽", zh: "下次我也定做一件。", py: "Xià cì wǒ yě dìngzuò yí jiàn.", es: "La próxima vez yo también mandaré hacer una." },
+      ] },
+      { title: "Lección 2 · En una tienda de moda: un abrigo", lines: [
+        { who: "玛丽", zh: "赵老师，您觉得这件大衣怎么样？", py: "Zhào lǎoshī, nín juéde zhè jiàn dàyī zěnmeyàng?", es: "Profesora Zhao, ¿qué le parece este abrigo?" },
+        { who: "赵玉兰", zh: "你想买这件衣服？", py: "Nǐ xiǎng mǎi zhè jiàn yīfu?", es: "¿Quieres comprar este abrigo?" },
+        { who: "玛丽", zh: "是啊！", py: "Shì a!", es: "¡Sí!" },
+        { who: "赵玉兰", zh: "我建议你不要买。", py: "Wǒ jiànyì nǐ búyào mǎi.", es: "Te sugiero que no lo compres." },
+        { who: "玛丽", zh: "为什么？", py: "Wèishénme?", es: "¿Por qué?" },
+        { who: "赵玉兰", zh: "这件衣服对年轻人不合适，价钱也太贵了。", py: "Zhè jiàn yīfu duì niánqīngrén bù héshì, jiàqian yě tài guì le.", es: "No es adecuado para jóvenes y además el precio es demasiado alto." },
+        { who: "玛丽", zh: "我想送给我外婆。", py: "Wǒ xiǎng sònggěi wǒ wàipó.", es: "Quiero regalárselo a mi abuela." },
+        { who: "赵玉兰", zh: "哦，是一件礼物。", py: "Ò, shì yí jiàn lǐwù.", es: "Ah, es un regalo." },
+        { who: "玛丽", zh: "赵老师，您帮我试一下儿，行吗？", py: "Zhào lǎoshī, nín bāng wǒ shì yíxiàr, xíng ma?", es: "Profesora Zhao, ¿me lo prueba usted, por favor?" },
+        { who: "赵玉兰", zh: "行啊。", py: "Xíng a.", es: "Claro." },
+        { who: "赵玉兰", zh: "不错，你外婆一定很高兴！", py: "Búcuò, nǐ wàipó yídìng hěn gāoxìng!", es: "No está mal; ¡tu abuela seguro se pondrá muy contenta!" },
+      ] },
+      { title: "Lección 3 · En la sala: de compras", lines: [
+        { who: "玛丽", zh: "我回来了！", py: "Wǒ huílai le!", es: "¡Ya volví!" },
+        { who: "菲雅", zh: "又去逛街了！你买什么了？", py: "Yòu qù guàngjiē le! Nǐ mǎi shénme le?", es: "¡Otra vez de compras! ¿Qué compraste?" },
+        { who: "玛丽", zh: "我给外婆买了一件大衣，又去旧货商店逛了逛。", py: "Wǒ gěi wàipó mǎile yí jiàn dàyī, yòu qù jiùhuò shāngdiàn guàngle guàng.", es: "Le compré un abrigo a mi abuela y además fui a dar una vuelta por la tienda de segunda mano." },
+        { who: "菲雅", zh: "你怎么买这么老的唱片？", py: "Nǐ zěnme mǎi zhème lǎo de chàngpiàn?", es: "¿Cómo es que compras discos tan viejos?" },
+        { who: "玛丽", zh: "这些都是我外公外婆以前喜欢听的。", py: "Zhèxiē dōu shì wǒ wàigōng wàipó yǐqián xǐhuan tīng de.", es: "Todos son discos que a mis abuelos les gustaba escuchar." },
+        { who: "菲雅", zh: "我也想去旧货商店看看。", py: "Wǒ yě xiǎng qù jiùhuò shāngdiàn kànkan.", es: "Yo también quiero ir a echar un vistazo." },
+        { who: "玛丽", zh: "你想买什么？", py: "Nǐ xiǎng mǎi shénme?", es: "¿Qué quieres comprar?" },
+        { who: "菲雅", zh: "我想看看有没有老式的照相机。", py: "Wǒ xiǎng kànkan yǒu méiyǒu lǎoshì de zhàoxiàngjī.", es: "Quiero ver si hay cámaras de fotos antiguas." },
+        { who: "玛丽", zh: "下次咱们一起去吧。", py: "Xià cì zánmen yìqǐ qù ba.", es: "La próxima vez vamos juntas." },
+      ] },
+    ],
+    grammar: [
+      {
+        title: "1 · 对……合适 / 不合适",
+        formula: "Cosa + 对 + Persona + (不)合适",
+        explain: "Dice que algo es o no es adecuado para alguien. 对 introduce a la persona para quien se evalúa.",
+        examples: [
+          { zh: "这种样子对我不合适。", py: "Zhè zhǒng yàngzi duì wǒ bù héshì.", es: "Este estilo no me queda bien." },
+          { zh: "这个工作对你很合适。", py: "Zhège gōngzuò duì nǐ hěn héshì.", es: "Este trabajo te conviene mucho." },
+          { zh: "这件衣服对年轻人不合适。", py: "Zhè jiàn yīfu duì niánqīngrén bù héshì.", es: "Esta ropa no es adecuada para jóvenes." },
+        ],
+        patternId: 1267,
+      },
+      {
+        title: "2 · Verbo + 给 + persona",
+        formula: "Verbo + 给 + Persona (+ Objeto)",
+        explain: "给 después del verbo indica a quién va dirigida la acción (el destinatario).",
+        examples: [
+          { zh: "这是我写给妈妈的信。", py: "Zhè shì wǒ xiěgěi māma de xìn.", es: "Esta es la carta que le escribí a mamá." },
+          { zh: "这个包裹请你带给玛丽。", py: "Zhège bāoguǒ qǐng nǐ dàigěi Mǎlì.", es: "Por favor, llévale este paquete a Mary." },
+          { zh: "我想送给我外婆。", py: "Wǒ xiǎng sònggěi wǒ wàipó.", es: "Quiero regalárselo a mi abuela." },
+        ],
+        notes: ["Verbos comunes: 送给, 寄给, 带给, 写给."],
+      },
+      {
+        title: "3 · Verbo + 了 + número + clasificador + sustantivo",
+        formula: "Verbo + 了 + Número + Clasificador + Sustantivo",
+        explain: "Cuando se dice cuántas cosas se compraron/comieron, 了 va justo después del verbo.",
+        examples: [
+          { zh: "昨天玛丽买了一件旗袍。", py: "Zuótiān Mǎlì mǎile yí jiàn qípáo.", es: "Ayer Mary compró un qipao." },
+          { zh: "早上我吃了一个面包，喝了一杯牛奶。", py: "Zǎoshang wǒ chīle yí ge miànbāo, hēle yì bēi niúnǎi.", es: "Esta mañana comí un pan y bebí un vaso de leche." },
+        ],
+      },
+      {
+        title: "4 · Otras expresiones de la unidad",
+        formula: "建议 + 人 + 不要 + V  ·  跟……差不多  ·  有时候  ·  不一定",
+        explain: "Aparecen en los diálogos y son útiles para el examen.",
+        examples: [
+          { zh: "我建议你不要买。", py: "Wǒ jiànyì nǐ búyào mǎi.", es: "Te sugiero que no lo compres." },
+          { zh: "有时候跟买衣服差不多。", py: "Yǒu shíhou gēn mǎi yīfu chàbuduō.", es: "A veces cuesta casi lo mismo que comprarla." },
+          { zh: "你怎么买这么老的唱片？", py: "Nǐ zěnme mǎi zhème lǎo de chàngpiàn?", es: "¿Cómo es que compras discos tan viejos? (怎么 = sorpresa)" },
+          { zh: "这些都是我外公外婆以前喜欢听的。", py: "Zhèxiē dōu shì wǒ wàigōng wàipó yǐqián xǐhuan tīng de.", es: "Son cosas que a mis abuelos les gustaba escuchar. (……的 sustituye al sustantivo)" },
+        ],
+        patternId: 1268,
+      },
+    ],
+    vocabGroups: [
+      { name: "Ropa y compras", words: ["衣服", "年轻人", "商场", "专卖店", "旧货商店", "大衣", "价钱", "礼物", "唱片", "照相机", "老式", "老"] },
+      { name: "Verbos y expresiones", words: ["建议", "定做", "逛街", "逛", "差不多", "有时候"] },
+    ],
+    chars: [
+      { c: "建", m: "construir; sugerir (建议)" }, { c: "议", m: "opinar, discutir" }, { c: "轻", m: "ligero (年轻)" },
+      { c: "价", m: "precio" }, { c: "逛", m: "pasear, ir de tiendas" }, { c: "旧", m: "viejo, usado" },
+      { c: "唱", m: "cantar" }, { c: "式", m: "estilo, modelo" }, { c: "相", m: "mutuo; aspecto (照相机)" }, { c: "机", m: "máquina" },
+    ],
+    phonetics: [
+      "Repaso de finales: ang, eng, ong.",
+    ],
+    radicals: [
+      { r: "廴", name: "jiànzìpáng (avanzar)", ex: "建 延" },
+      { r: "辶", name: "zǒuzhīpáng (caminar)", ex: "逛 这 过 进" },
+    ],
+    examTips: [
+      "对……(不)合适: 这种颜色对年轻人不合适.",
+      "Verbo + 给 + persona: 送给 / 寄给 / 带给 / 写给.",
+      "Verbo + 了 + número + clasificador + sustantivo: 买了一件旗袍.",
+      "Cuidado con los dos radicales parecidos 廴 y 辶.",
+    ],
+  },
+
+  30: {
+    num: 8,
+    zh: "我有点儿感冒",
+    py: "Wǒ yǒudiǎnr gǎnmào",
+    es: "Estoy un poco resfriado",
+    subject: "Ir al médico / al hospital.",
+    goals: "Describir brevemente una enfermedad y usar las expresiones para registrarte, ver al médico y comprar medicinas.",
+    focal: [
+      { fn: "Preguntar por la enfermedad", items: [
+        { zh: "你怎么了？", py: "Nǐ zěnme le?", es: "¿Qué te pasa?" },
+        { zh: "感冒了！严重吗？", py: "Gǎnmào le! Yánzhòng ma?", es: "¡Te resfriaste! ¿Es grave?" },
+      ] },
+      { fn: "Decir los síntomas", items: [
+        { zh: "头疼，发烧，咳嗽，嗓子疼。", py: "Tóu téng, fāshāo, késou, sǎngzi téng.", es: "Dolor de cabeza, fiebre, tos, dolor de garganta." },
+      ] },
+      { fn: "Elegir especialidad", items: [
+        { zh: "请问挂什么科？内科还是外科？", py: "Qǐngwèn guà shénme kē? Nèikē háishi wàikē?", es: "¿A qué departamento se registra? ¿Medicina interna o cirugía?" },
+      ] },
+      { fn: "Cómo tomar la medicina", items: [
+        { zh: "这种药怎么吃？", py: "Zhè zhǒng yào zěnme chī?", es: "¿Cómo se toma este medicamento?" },
+        { zh: "每天吃三次，每次吃两片。", py: "Měi tiān chī sān cì, měi cì chī liǎng piàn.", es: "Tres veces al día, dos pastillas cada vez." },
+      ] },
+      { fn: "Advertir", items: [
+        { zh: "注意这种药要饭前吃。", py: "Zhùyì zhè zhǒng yào yào fàn qián chī.", es: "Ojo: este medicamento se toma antes de comer." },
+      ] },
+    ],
+    dialogues: [
+      { title: "Lección 1 · En clase: no te ves bien", lines: [
+        { who: "山口", zh: "金先生，你脸色不太好！", py: "Jīn xiānsheng, nǐ liǎnsè bú tài hǎo!", es: "Sr. Kim, ¡no tienes buena cara!" },
+        { who: "金太成", zh: "是啊，我有点儿感冒。", py: "Shì a, wǒ yǒudiǎnr gǎnmào.", es: "Sí, tengo un poco de resfriado." },
+        { who: "山口", zh: "感冒了！严重吗？", py: "Gǎnmào le! Yánzhòng ma?", es: "¡Resfriado! ¿Es grave?" },
+        { who: "金太成", zh: "不太严重，嗓子有点儿疼。", py: "Bú tài yánzhòng, sǎngzi yǒudiǎnr téng.", es: "No mucho; me duele un poco la garganta." },
+        { who: "山口", zh: "发烧吗？", py: "Fāshāo ma?", es: "¿Tienes fiebre?" },
+        { who: "金太成", zh: "不发烧。", py: "Bù fāshāo.", es: "No tengo fiebre." },
+        { who: "山口", zh: "什么时候开始的？", py: "Shénme shíhou kāishǐ de?", es: "¿Cuándo empezó?" },
+        { who: "金太成", zh: "昨天晚上。", py: "Zuótiān wǎnshang.", es: "Ayer por la noche." },
+        { who: "山口", zh: "你得到医院去看看。", py: "Nǐ děi dào yīyuàn qù kànkan.", es: "Tienes que ir al hospital a que te revisen." },
+        { who: "金太成", zh: "没关系。", py: "Méi guānxi.", es: "No importa." },
+      ] },
+      { title: "Lección 2 · En la clínica de la escuela", lines: [
+        { who: "和子", zh: "护士，我挂号。", py: "Hùshi, wǒ guàhào.", es: "Enfermera, quiero registrarme." },
+        { who: "护士", zh: "请问挂什么科？内科还是外科？", py: "Qǐngwèn guà shénme kē? Nèikē háishi wàikē?", es: "¿A qué departamento? ¿Medicina interna o cirugía?" },
+        { who: "和子", zh: "我挂内科，谢谢。", py: "Wǒ guà nèikē, xièxie.", es: "Medicina interna, gracias." },
+        { who: "大夫", zh: "你怎么了？", py: "Nǐ zěnme le?", es: "¿Qué le pasa?" },
+        { who: "金太成", zh: "头疼、发烧、咳嗽、嗓子疼。", py: "Tóu téng, fāshāo, késou, sǎngzi téng.", es: "Dolor de cabeza, fiebre, tos y dolor de garganta." },
+        { who: "大夫", zh: "几天了？", py: "Jǐ tiān le?", es: "¿Desde hace cuántos días?" },
+        { who: "金太成", zh: "三天了。", py: "Sān tiān le.", es: "Hace tres días." },
+        { who: "大夫", zh: "请量一下儿体温。", py: "Qǐng liáng yíxiàr tǐwēn.", es: "Tómese la temperatura, por favor." },
+        { who: "大夫", zh: "38度2，感冒了。先吃药吧。", py: "Sānshíbā dù èr, gǎnmào le. Xiān chī yào ba.", es: "38,2 grados, es un resfriado. Primero tome medicina." },
+        { who: "金太成", zh: "好吧。", py: "Hǎo ba.", es: "Bueno." },
+        { who: "大夫", zh: "每天吃三次，每次吃两片。", py: "Měi tiān chī sān cì, měi cì chī liǎng piàn.", es: "Tres veces al día, dos pastillas cada vez." },
+        { who: "金太成", zh: "谢谢。", py: "Xièxie.", es: "Gracias." },
+      ] },
+      { title: "Lección 3 · En la farmacia", lines: [
+        { who: "李冬生", zh: "小姐，我买药。", py: "Xiǎojie, wǒ mǎi yào.", es: "Señorita, quiero comprar medicina." },
+        { who: "服务员", zh: "请问您买什么药？", py: "Qǐngwèn nín mǎi shénme yào?", es: "¿Qué medicina quiere?" },
+        { who: "李冬生", zh: "我想买消炎药，我的嗓子有点儿发炎。", py: "Wǒ xiǎng mǎi xiāoyányào, wǒ de sǎngzi yǒudiǎnr fāyán.", es: "Quiero un antiinflamatorio; tengo la garganta un poco inflamada." },
+        { who: "服务员", zh: "这种药效果不错。", py: "Zhè zhǒng yào xiàoguǒ búcuò.", es: "Este medicamento funciona bastante bien." },
+        { who: "李冬生", zh: "这是西药。中药有吗？", py: "Zhè shì xīyào. Zhōngyào yǒu ma?", es: "Esto es medicina occidental. ¿Tienen medicina china?" },
+        { who: "服务员", zh: "有，您看看这种。", py: "Yǒu, nín kànkan zhè zhǒng.", es: "Sí, mire esta." },
+        { who: "李冬生", zh: "这种药怎么吃？", py: "Zhè zhǒng yào zěnme chī?", es: "¿Cómo se toma?" },
+        { who: "服务员", zh: "一天三次，一次四粒。", py: "Yì tiān sān cì, yí cì sì lì.", es: "Tres veces al día, cuatro cápsulas cada vez." },
+        { who: "李冬生", zh: "好的，我买这种。", py: "Hǎo de, wǒ mǎi zhè zhǒng.", es: "Bien, compro esta." },
+        { who: "服务员", zh: "注意这种药要饭前吃。", py: "Zhùyì zhè zhǒng yào yào fàn qián chī.", es: "Ojo: esta medicina se toma antes de comer." },
+        { who: "李冬生", zh: "知道了，谢谢您。", py: "Zhīdào le, xièxie nín.", es: "Entendido, gracias." },
+      ] },
+    ],
+    grammar: [
+      {
+        title: "1 · (是) + tiempo + Verbo + 的",
+        formula: "Sujeto + (是) + Tiempo/Lugar/Manera + Verbo + 的",
+        explain: "Se usa cuando la acción ya ocurrió en el pasado y quieres subrayar cuándo (o dónde/cómo) ocurrió. 是 es opcional en afirmativa.",
+        examples: [
+          { zh: "他是昨天到北京的。", py: "Tā shì zuótiān dào Běijīng de.", es: "Él llegó a Beijing ayer." },
+          { zh: "我是去年买的这套房子。", py: "Wǒ shì qùnián mǎi de zhè tào fángzi.", es: "Compré esta casa el año pasado." },
+          { zh: "我是昨天开始咳嗽的。", py: "Wǒ shì zuótiān kāishǐ késou de.", es: "Empecé a toser ayer." },
+        ],
+        notes: [
+          "Pregunta: 你是什么时候开始的？ → 我是昨天晚上开始的。",
+          "Negativa: 不是……的 (我不是昨天来的).",
+        ],
+        patternId: 1321,
+      },
+      {
+        title: "2 · Duración + 了 (llevar tiempo haciendo algo)",
+        formula: "Sujeto + Verbo + 了 + Duración + 了",
+        explain: "Con 了 después del verbo y otro 了 al final, indica que la acción empezó en el pasado y continúa hasta ahora.",
+        examples: [
+          { zh: "他病了三天了。", py: "Tā bìngle sān tiān le.", es: "Lleva tres días enfermo." },
+          { zh: "我来北京两个月了。", py: "Wǒ lái Běijīng liǎng ge yuè le.", es: "Llevo dos meses en Beijing." },
+          { zh: "你学习汉语几年了？", py: "Nǐ xuéxí Hànyǔ jǐ nián le?", es: "¿Cuántos años llevas estudiando chino?" },
+        ],
+        notes: ["Pregunta típica: 几天了？ / 几年了？ — se responde con 三天了 / 五年了."],
+        patternId: 1320,
+      },
+      {
+        title: "3 · 有点儿 + Verbo/Adjetivo («un poco…»)",
+        formula: "Sujeto + 有点儿 + Adjetivo/Verbo",
+        explain: "Expresa «un poco», casi siempre con un matiz negativo o no deseado.",
+        examples: [
+          { zh: "今天有点儿冷。", py: "Jīntiān yǒudiǎnr lěng.", es: "Hoy hace un poco de frío." },
+          { zh: "这件衣服有点儿贵。", py: "Zhè jiàn yīfu yǒudiǎnr guì.", es: "Esta ropa es un poco cara." },
+          { zh: "我的嗓子有点儿发炎。", py: "Wǒ de sǎngzi yǒudiǎnr fāyán.", es: "Tengo la garganta un poco inflamada." },
+        ],
+        notes: ["Compáralo: 有点儿 va antes del adjetivo (matiz negativo); 一点儿 va después (辣一点儿)."],
+        patternId: 1319,
+      },
+    ],
+    vocabGroups: [
+      { name: "Síntomas", words: ["感冒", "脸色", "严重", "嗓子", "疼", "发烧", "咳嗽", "发炎", "头"] },
+      { name: "En el hospital", words: ["挂号", "挂", "科", "内科", "外科", "量", "体温"] },
+      { name: "Medicinas", words: ["吃药", "药", "片", "消炎药", "效果", "西药", "中药", "粒"] },
+    ],
+    chars: [
+      { c: "脸", m: "cara (radical 月)" }, { c: "感", m: "sentir" }, { c: "冒", m: "arriesgar; resfriarse (感冒)" },
+      { c: "严", m: "estricto, grave" }, { c: "嗓", m: "garganta (radical 口)" }, { c: "疼", m: "dolor (radical 疒)" },
+      { c: "烧", m: "quemar; fiebre" }, { c: "科", m: "departamento" }, { c: "内", m: "interior" },
+      { c: "头", m: "cabeza" }, { c: "咳", m: "toser" }, { c: "嗽", m: "toser (咳嗽)" }, { c: "量", m: "medir" },
+      { c: "药", m: "medicina" }, { c: "消", m: "eliminar" }, { c: "炎", m: "inflamación" }, { c: "效", m: "efecto" }, { c: "粒", m: "gránulo (radical 米)" },
+    ],
+    phonetics: [
+      "Repaso de finales: iang, ing, iong.",
+    ],
+    radicals: [
+      { r: "疒", name: "bìngzìtóu (enfermedad)", ex: "疼 痛 病" },
+      { r: "口", name: "kǒuzìpáng (boca)", ex: "咳 嗽 嗓 吃" },
+    ],
+    examTips: [
+      "是……的: sirve para preguntar y responder cuándo empezó algo.",
+      "Duración + 了: 他病了三天了 / 我来北京两个月了.",
+      "有点儿 + adjetivo: 今天有点儿冷; no confundir con 一点儿.",
+      "Vocabulario médico: 挂号, 内科, 外科, 量体温, 吃药 (每天三次, 每次两片, 饭前吃).",
+    ],
+  },
+
+  31: {
+    num: 9,
+    zh: "我们去看球赛吧",
+    py: "Wǒmen qù kàn qiúsài ba",
+    es: "Vamos a ver el partido",
+    subject: "Actividades de ocio.",
+    goals: "Contar qué haces en tu tiempo libre.",
+    focal: [
+      { fn: "Preguntar cómo te va", items: [
+        { zh: "你最近在忙什么？", py: "Nǐ zuìjìn zài máng shénme?", es: "¿En qué andas ocupado últimamente?" },
+      ] },
+      { fn: "Pedir a alguien que haga algo", items: [
+        { zh: "你能教我打网球吗？", py: "Nǐ néng jiāo wǒ dǎ wǎngqiú ma?", es: "¿Puedes enseñarme a jugar al tenis?" },
+      ] },
+      { fn: "Explicar el orden de las cosas", items: [
+        { zh: "我先去擦地板，一会儿再来打扫客厅。", py: "Wǒ xiān qù cā dìbǎn, yíhuìr zài lái dǎsǎo kètīng.", es: "Primero voy a fregar el suelo y en un rato vengo a limpiar la sala." },
+      ] },
+      { fn: "Preguntar y decir el deporte favorito", items: [
+        { zh: "你喜欢什么运动？", py: "Nǐ xǐhuan shénme yùndòng?", es: "¿Qué deporte te gusta?" },
+        { zh: "我喜欢打网球。", py: "Wǒ xǐhuan dǎ wǎngqiú.", es: "Me gusta jugar al tenis." },
+      ] },
+    ],
+    dialogues: [
+      { title: "Lección 1 · Faye visita a Mary", lines: [
+        { who: "玛丽", zh: "请进！", py: "Qǐng jìn!", es: "¡Pasa, por favor!" },
+        { who: "菲雅", zh: "玛丽，你在做什么呢？", py: "Mǎlì, nǐ zài zuò shénme ne?", es: "Mary, ¿qué estás haciendo?" },
+        { who: "玛丽", zh: "我收拾房间呢。", py: "Wǒ shōushi fángjiān ne.", es: "Estoy arreglando mi habitación." },
+        { who: "菲雅", zh: "今天天气多好啊，咱们出去逛街吧。", py: "Jīntiān tiānqì duō hǎo a, zánmen chūqu guàngjiē ba.", es: "¡Qué buen tiempo hace hoy! Salgamos a pasear." },
+        { who: "玛丽", zh: "我有很多衣服要洗，客厅也该打扫了；咱们星期天再去吧。", py: "Wǒ yǒu hěn duō yīfu yào xǐ, kètīng yě gāi dǎsǎo le; zánmen xīngqītiān zài qù ba.", es: "Tengo mucha ropa que lavar y también hay que limpiar la sala; vayamos el domingo." },
+        { who: "菲雅", zh: "好吧，我先去擦地板，一会儿再来打扫客厅。", py: "Hǎo ba, wǒ xiān qù cā dìbǎn, yíhuìr zài lái dǎsǎo kètīng.", es: "Bueno, primero voy a fregar el suelo y en un rato vengo a limpiar la sala." },
+        { who: "玛丽", zh: "等一下儿我跟你一起打扫。", py: "Děng yíxiàr wǒ gēn nǐ yìqǐ dǎsǎo.", es: "Espera un momento y limpio contigo." },
+      ] },
+      { title: "Lección 2 · En el campus: pasatiempos", lines: [
+        { who: "菲雅", zh: "李老师，你最近在忙什么？", py: "Lǐ lǎoshī, nǐ zuìjìn zài máng shénme?", es: "Profesor Li, ¿en qué anda ocupado últimamente?" },
+        { who: "李冬生", zh: "我最近在学习摄影。", py: "Wǒ zuìjìn zài xuéxí shèyǐng.", es: "Últimamente estoy aprendiendo fotografía." },
+        { who: "菲雅", zh: "摄影？我可以教你啊！", py: "Shèyǐng? Wǒ kěyǐ jiāo nǐ a!", es: "¿Fotografía? ¡Yo puedo enseñarle!" },
+        { who: "李冬生", zh: "太好了！", py: "Tài hǎo le!", es: "¡Excelente!" },
+        { who: "菲雅", zh: "李老师，我很想学打网球，你能教我吗？", py: "Lǐ lǎoshī, wǒ hěn xiǎng xué dǎ wǎngqiú, nǐ néng jiāo wǒ ma?", es: "Profesor Li, quiero aprender tenis; ¿puede enseñarme?" },
+        { who: "李冬生", zh: "对不起，我不太会打网球。", py: "Duìbuqǐ, wǒ bú tài huì dǎ wǎngqiú.", es: "Lo siento, no juego muy bien al tenis." },
+        { who: "菲雅", zh: "你喜欢什么运动？", py: "Nǐ xǐhuan shénme yùndòng?", es: "¿Qué deporte le gusta?" },
+        { who: "李冬生", zh: "我喜欢足球。", py: "Wǒ xǐhuan zúqiú.", es: "Me gusta el fútbol." },
+        { who: "菲雅", zh: "你经常踢足球吗？", py: "Nǐ jīngcháng tī zúqiú ma?", es: "¿Juega al fútbol a menudo?" },
+        { who: "李冬生", zh: "不常踢，我喜欢看足球比赛。", py: "Bù cháng tī, wǒ xǐhuan kàn zúqiú bǐsài.", es: "No mucho; me gusta ver partidos de fútbol." },
+      ] },
+      { title: "Lección 3 · En la puerta de la escuela", lines: [
+        { who: "麦克", zh: "圆圆，圆圆！", py: "Yuányuan, Yuányuan!", es: "¡Yuanyuan, Yuanyuan!" },
+        { who: "张圆圆", zh: "麦克，你好！什么事？", py: "Màikè, nǐ hǎo! Shénme shì?", es: "¡Mike, hola! ¿Qué pasa?" },
+        { who: "麦克", zh: "这个周末你有时间吗？", py: "Zhège zhōumò nǐ yǒu shíjiān ma?", es: "¿Tienes tiempo este fin de semana?" },
+        { who: "张圆圆", zh: "这个周末——没什么事儿。", py: "Zhège zhōumò — méi shénme shìr.", es: "Este fin de semana… no tengo nada que hacer." },
+        { who: "麦克", zh: "我们去看球赛吧。", py: "Wǒmen qù kàn qiúsài ba.", es: "Vamos a ver un partido." },
+        { who: "张圆圆", zh: "对不起，我不太喜欢看球赛。", py: "Duìbuqǐ, wǒ bú tài xǐhuan kàn qiúsài.", es: "Lo siento, no me gusta mucho ver partidos." },
+        { who: "麦克", zh: "看电影可以吗？", py: "Kàn diànyǐng kěyǐ ma?", es: "¿Y ver una película, te parece?" },
+        { who: "张圆圆", zh: "看电影可以，我喜欢看电影。", py: "Kàn diànyǐng kěyǐ, wǒ xǐhuan kàn diànyǐng.", es: "Una película sí; me gusta el cine." },
+        { who: "麦克", zh: "我先去看一下儿演什么电影，晚上再给你打电话。", py: "Wǒ xiān qù kàn yíxiàr yǎn shénme diànyǐng, wǎnshang zài gěi nǐ dǎ diànhuà.", es: "Primero voy a ver qué películas ponen y por la noche te llamo." },
+        { who: "张圆圆", zh: "好的。", py: "Hǎo de.", es: "De acuerdo." },
+      ] },
+    ],
+    grammar: [
+      {
+        title: "1 · 不太 + Verbo/Adjetivo",
+        formula: "Sujeto + 不太 + Verbo/Adjetivo",
+        explain: "Suaviza la negación: «no muy, no mucho». Es más cortés que 不.",
+        examples: [
+          { zh: "我不太喜欢吃辣的。", py: "Wǒ bú tài xǐhuan chī là de.", es: "No me gusta mucho la comida picante." },
+          { zh: "他的个子不太高。", py: "Tā de gèzi bú tài gāo.", es: "No es muy alto." },
+          { zh: "对不起，我不太会打网球。", py: "Duìbuqǐ, wǒ bú tài huì dǎ wǎngqiú.", es: "Lo siento, no juego muy bien al tenis." },
+        ],
+        patternId: 1342,
+      },
+      {
+        title: "2 · Frases con verbos en serie: 有 + sustantivo + (要) + Verbo",
+        formula: "Sujeto + 有 + Sustantivo + (要) + Verbo",
+        explain: "Dice que hay algo que hacer: el sustantivo después de 有 es el objeto del segundo verbo.",
+        examples: [
+          { zh: "我有件事要告诉你。", py: "Wǒ yǒu jiàn shì yào gàosu nǐ.", es: "Tengo algo que decirte." },
+          { zh: "下午有客人要来。", py: "Xiàwǔ yǒu kèrén yào lái.", es: "Esta tarde vendrán invitados." },
+          { zh: "我有很多衣服要洗。", py: "Wǒ yǒu hěn duō yīfu yào xǐ.", es: "Tengo mucha ropa que lavar." },
+        ],
+        patternId: 1384,
+      },
+      {
+        title: "3 · 先……，再……",
+        formula: "先 + A，再 + B",
+        explain: "Indica el orden de dos acciones: primero A, luego B.",
+        examples: [
+          { zh: "我先去擦地板，一会儿再来打扫客厅。", py: "Wǒ xiān qù cā dìbǎn, yíhuìr zài lái dǎsǎo kètīng.", es: "Primero voy a fregar el suelo y en un rato limpio la sala." },
+          { zh: "我先去看一下儿演什么电影，晚上再给你打电话。", py: "Wǒ xiān qù kàn yíxiàr yǎn shénme diànyǐng, wǎnshang zài gěi nǐ dǎ diànhuà.", es: "Primero veo qué película ponen y por la noche te llamo." },
+        ],
+        patternId: 1383,
+      },
+      {
+        title: "4 · Otras estructuras de la unidad",
+        formula: "在 + Verbo + 呢  ·  ……吧  ·  能 + Verbo + 吗？",
+        explain: "Aparecen en los diálogos y en los ejercicios de comunicación.",
+        examples: [
+          { zh: "你在做什么呢？", py: "Nǐ zài zuò shénme ne?", es: "¿Qué estás haciendo? (acción en curso)" },
+          { zh: "咱们出去逛街吧。", py: "Zánmen chūqu guàngjiē ba.", es: "Salgamos a pasear. (吧 = sugerencia; 咱们 incluye a quien escucha)" },
+          { zh: "你能教我打网球吗？", py: "Nǐ néng jiāo wǒ dǎ wǎngqiú ma?", es: "¿Puedes enseñarme a jugar al tenis? (petición con 能)" },
+        ],
+        patternId: 1340,
+      },
+    ],
+    vocabGroups: [
+      { name: "Casa y limpieza", words: ["进", "收拾", "洗", "打扫", "擦", "地板"] },
+      { name: "Deportes y aficiones", words: ["摄影", "打网球", "运动", "足球", "踢足球", "球赛"] },
+      { name: "Otras", words: ["经常", "电影", "演"] },
+    ],
+    chars: [
+      { c: "进", m: "entrar (radical 辶)" }, { c: "拾", m: "recoger (收拾)" }, { c: "扫", m: "barrer" },
+      { c: "擦", m: "frotar, limpiar" }, { c: "板", m: "tabla (地板)" }, { c: "摄", m: "fotografiar" },
+      { c: "影", m: "sombra, imagen" }, { c: "运", m: "mover (运动)" }, { c: "动", m: "moverse" },
+      { c: "足", m: "pie" }, { c: "经", m: "pasar por (经常)" }, { c: "踢", m: "patear" },
+    ],
+    phonetics: [
+      "Repaso de finales: uan, uen, uang, ueng.",
+    ],
+    radicals: [
+      { r: "米", name: "mǐzìpáng (grano)", ex: "粒 料 糖 糕" },
+      { r: "扌", name: "tíshǒupáng (mano)", ex: "拾 扫 擦 摄" },
+    ],
+    examTips: [
+      "先……，再……: orden de acciones (我先去擦地板，再来打扫客厅).",
+      "有 + sustantivo + 要 + verbo: 我有件事要告诉你.",
+      "不太 + verbo/adjetivo para negar con suavidad.",
+      "Pedir un favor y rechazar con cortesía: 你能……吗？ / 对不起，我不太会……",
+    ],
+  },
+});

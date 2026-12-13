@@ -1,0 +1,157 @@
+// Guías de estudio — Libro 3, unidad 10 (unidad 32 en la app). Ver también unit-guide-data-b.js / -c.js.
+window.UNIT_GUIDES = {
+  32: {
+    num: 10,
+    zh: "你以前来过北京吗",
+    py: "Nǐ yǐqián láiguo Běijīng ma",
+    es: "¿Has estado antes en Beijing?",
+    subject: "Hablar de una acción o evento del pasado.",
+    goals: "Contar lo que has vivido (o no) y narrar brevemente algo que te marcó.",
+    focal: [
+      { fn: "Preguntar por una experiencia", items: [
+        { zh: "你以前吃过烤鸭吗？", py: "Nǐ yǐqián chīguo kǎoyā ma?", es: "¿Has comido pato laqueado alguna vez?" },
+        { zh: "你以前来过北京吗？", py: "Nǐ yǐqián láiguo Běijīng ma?", es: "¿Has estado antes en Beijing?" },
+      ] },
+      { fn: "Decir que algo nunca ha ocurrido", items: [
+        { zh: "她从来没去过英国。", py: "Tā cónglái méi qùguo Yīngguó.", es: "Ella nunca ha ido a Inglaterra." },
+      ] },
+      { fn: "Decir qué oficio se ha desempeñado", items: [
+        { zh: "她当过护士。", py: "Tā dāngguo hùshi.", es: "Ella fue enfermera." },
+      ] },
+    ],
+    dialogues: [
+      { title: "Lección 1 · En un restaurante de pato laqueado", lines: [
+        { who: "山口", zh: "北京烤鸭真好吃。", py: "Běijīng kǎoyā zhēn hǎochī.", es: "El pato laqueado de Beijing está riquísimo." },
+        { who: "金太成", zh: "你以前吃过烤鸭吗？", py: "Nǐ yǐqián chīguo kǎoyā ma?", es: "¿Has comido pato laqueado antes?" },
+        { who: "山口", zh: "吃过，我爸爸带我来过北京。", py: "Chīguo, wǒ bàba dài wǒ láiguo Běijīng.", es: "Sí, mi papá me trajo a Beijing una vez." },
+        { who: "金太成", zh: "中国有很多好吃的菜。", py: "Zhōngguó yǒu hěn duō hǎochī de cài.", es: "En China hay muchos platos ricos." },
+        { who: "山口", zh: "你吃过什么好吃的菜？", py: "Nǐ chīguo shénme hǎochī de cài?", es: "¿Qué platos ricos has comido?" },
+        { who: "金太成", zh: "很多，我吃过广东的海鲜、云南的米线、四川的小吃。", py: "Hěn duō, wǒ chīguo Guǎngdōng de hǎixiān, Yúnnán de mǐxiàn, Sìchuān de xiǎochī.", es: "Muchos: he comido los mariscos de Guangdong, los fideos de arroz de Yunnan y los snacks de Sichuan." },
+        { who: "山口", zh: "你去过那么多地方？", py: "Nǐ qùguo nàme duō dìfang?", es: "¿Has estado en tantos lugares?" },
+        { who: "金太成", zh: "对，我经常出差。", py: "Duì, wǒ jīngcháng chūchāi.", es: "Sí, viajo con frecuencia por trabajo." },
+        { who: "山口", zh: "你以前来过北京吗？", py: "Nǐ yǐqián láiguo Běijīng ma?", es: "¿Habías venido antes a Beijing?" },
+        { who: "金太成", zh: "没来过。", py: "Méi láiguo.", es: "No, nunca." },
+      ] },
+      { title: "Lección 2 · En un taxi: hablando de películas", lines: [
+        { who: "张圆圆", zh: "你觉得刚才的电影怎么样？", py: "Nǐ juéde gāngcái de diànyǐng zěnmeyàng?", es: "¿Qué te pareció la película de hace un rato?" },
+        { who: "麦克", zh: "不错。", py: "Bú cuò.", es: "Nada mal." },
+        { who: "张圆圆", zh: "你以前看过中国电影吗？", py: "Nǐ yǐqián kànguo Zhōngguó diànyǐng ma?", es: "¿Has visto películas chinas antes?" },
+        { who: "麦克", zh: "看过一些，但是都是DVD。", py: "Kànguo yìxiē, dànshì dōu shì DVD.", es: "He visto algunas, pero todas en DVD." },
+        { who: "张圆圆", zh: "你都看过什么电影？", py: "Nǐ dōu kànguo shénme diànyǐng?", es: "¿Qué películas has visto?" },
+        { who: "麦克", zh: "名字我忘了，很多都是武打片。", py: "Míngzi wǒ wàng le, hěn duō dōu shì wǔdǎpiàn.", es: "Olvidé los nombres; muchas eran películas de kung-fu." },
+        { who: "张圆圆", zh: "我不太喜欢看武打片，我喜欢看爱情片。", py: "Wǒ bú tài xǐhuan kàn wǔdǎpiàn, wǒ xǐhuan kàn àiqíngpiàn.", es: "A mí no me gustan mucho las de kung-fu; me gustan las románticas." },
+        { who: "麦克", zh: "下次我请你看吧。", py: "Xià cì wǒ qǐng nǐ kàn ba.", es: "La próxima vez te invito a ver una." },
+      ] },
+      { title: "Lección 3 · En la sala: la abuela de Mary", lines: [
+        { who: "菲雅", zh: "玛丽，你见过外婆吗？", py: "Mǎlì, nǐ jiànguo wàipó ma?", es: "Mary, ¿has conocido a tu abuela materna?" },
+        { who: "玛丽", zh: "没见过。她从来没去过英国。", py: "Méi jiànguo. Tā cónglái méi qùguo Yīngguó.", es: "No. Ella nunca ha ido a Inglaterra." },
+        { who: "菲雅", zh: "你外婆以前做什么？", py: "Nǐ wàipó yǐqián zuò shénme?", es: "¿A qué se dedicaba tu abuela antes?" },
+        { who: "玛丽", zh: "她当过护士。", py: "Tā dāngguo hùshi.", es: "Fue enfermera." },
+        { who: "菲雅", zh: "你外公呢？", py: "Nǐ wàigōng ne?", es: "¿Y tu abuelo?" },
+        { who: "玛丽", zh: "他当时是一名记者。", py: "Tā dāngshí shì yì míng jìzhě.", es: "En aquel entonces era periodista." },
+        { who: "菲雅", zh: "他采访过你外婆？", py: "Tā cǎifǎng guo nǐ wàipó?", es: "¿Él entrevistó a tu abuela?" },
+        { who: "玛丽", zh: "没有。我外公有一次采访时受了伤。", py: "Méiyǒu. Wǒ wàigōng yǒu yí cì cǎifǎng shí shòule shāng.", es: "No. Una vez mi abuelo resultó herido durante una entrevista." },
+        { who: "菲雅", zh: "啊！你外婆照顾过你外公？", py: "À! Nǐ wàipó zhàogù guo nǐ wàigōng?", es: "¡Ah! ¿Tu abuela cuidó de tu abuelo?" },
+        { who: "玛丽", zh: "对。他们后来相爱了。", py: "Duì. Tāmen hòulái xiāng'ài le.", es: "Sí. Después se enamoraron." },
+      ] },
+    ],
+    grammar: [
+      {
+        title: "1 · Verbo + 过 (experiencia)",
+        formula: "Sujeto + Verbo + 过 + Objeto",
+        explain: "过 (guo, tono neutro) va justo después del verbo y dice que el sujeto ha vivido esa experiencia al menos una vez en el pasado. No dice cuándo ocurrió.",
+        examples: [
+          { zh: "我见过他的女朋友。", py: "Wǒ jiànguo tā de nǚpéngyou.", es: "He conocido a su novia." },
+          { zh: "我去过那家饭馆儿。", py: "Wǒ qùguo nà jiā fànguǎnr.", es: "He ido a ese restaurante." },
+        ],
+        qa: { q: "Verbo + 过 + objeto + 吗？", a: "Sí: Verbo + 过.  No: 没(有) + Verbo + 过.", ex: "你以前吃过烤鸭吗？ → 吃过。/ 没吃过。" },
+        notes: [
+          "过 va pegado al verbo y antes del objeto: 去过北京 (no 去北京过).",
+          "Para un hecho concreto con fecha dicha usa 了 o 是…的 (我昨天去了北京), no 过.",
+          "En preguntas es muy común 以前 (antes): 你以前来过北京吗？",
+        ],
+        patternId: 1408,
+      },
+      {
+        title: "2 · 没 + Verbo + 过 (nunca)",
+        formula: "Sujeto + (从来) + 没(有) + Verbo + 过 + Objeto",
+        explain: "Para negar una experiencia se usa 没(有), nunca 不, y 过 se mantiene. 从来 (cónglái) antes de 没 refuerza el sentido de «nunca, jamás».",
+        examples: [
+          { zh: "弟弟从来没去过上海。", py: "Dìdi cónglái méi qùguo Shànghǎi.", es: "Mi hermano menor nunca ha ido a Shanghái." },
+          { zh: "我没寄过特快专递。", py: "Wǒ méi jìguo tèkuài zhuāndì.", es: "Nunca he enviado un paquete exprés." },
+          { zh: "她从来没去过英国。", py: "Tā cónglái méi qùguo Yīngguó.", es: "Ella nunca ha ido a Inglaterra." },
+        ],
+        notes: [
+          "✗ 我不去过上海 → ✓ 我没去过上海.",
+          "Respuesta corta negativa: 没来过 / 没见过 (repite el verbo + 过).",
+          "Ejercicio típico: pasar de afirmativa a negativa y viceversa: 我写过毛笔字 ⇄ 我没写过毛笔字. Con 已经 («ya») la negativa usa 还没: 我已经告诉过他了 ⇄ 我还没告诉过他.",
+        ],
+        patternId: 1409,
+      },
+      {
+        title: "3 · Verbo + 过 + cantidad (cuántas veces)",
+        formula: "Sujeto + Verbo + 过 + Número + Clasificador (+ Objeto)",
+        explain: "Para decir cuántas veces se ha hecho algo, la cantidad va después de 过. Con un objeto-sustantivo la cantidad va antes del sustantivo; con un pronombre como objeto, el pronombre va antes de la cantidad.",
+        examples: [
+          { zh: "我去过两次古玩城。", py: "Wǒ qùguo liǎng cì Gǔwán Chéng.", es: "He ido dos veces a la Ciudad de las Antigüedades." },
+          { zh: "来中国以后，我给他寄过两封信。", py: "Lái Zhōngguó yǐhòu, wǒ gěi tā jìguo liǎng fēng xìn.", es: "Desde que vine a China le he enviado dos cartas." },
+          { zh: "我见过他两次。", py: "Wǒ jiànguo tā liǎng cì.", es: "Lo he visto dos veces." },
+        ],
+        notes: [
+          "Clasificadores de la unidad: 次 (veces), 封 (cartas), 个 (llamadas: 打过一个电话).",
+          "「两」 y no 二 delante de clasificador: 两次, 两封.",
+        ],
+        patternId: 1410,
+      },
+      {
+        title: "4 · Oficios y otras estructuras de la unidad",
+        formula: "当过 + oficio  ·  那么 + 多  ·  有一次……时",
+        explain: "Frases focales de la lección 3 y otras que aparecen en los diálogos.",
+        examples: [
+          { zh: "她当过护士。", py: "Tā dāngguo hùshi.", es: "Ella fue enfermera. (当 = ejercer de)" },
+          { zh: "你去过那么多地方？", py: "Nǐ qùguo nàme duō dìfang?", es: "¿Has estado en tantos lugares? (那么 = tan)" },
+          { zh: "我外公有一次采访时受了伤。", py: "Wǒ wàigōng yǒu yí cì cǎifǎng shí shòule shāng.", es: "Una vez, mi abuelo se hirió durante una entrevista. (……时 = cuando…)" },
+        ],
+        notes: [
+          "Palabras de tiempo: 以前 (antes), 当时 (en aquel momento), 后来 (después, solo para el pasado; 以后 también puede ser futuro).",
+        ],
+      },
+    ],
+    vocabGroups: [
+      { name: "Comida y regiones", words: ["海鲜", "米线", "小吃", "广东", "云南", "四川"] },
+      { name: "Cine", words: ["DVD", "武打片", "爱情片"] },
+      { name: "Tiempo", words: ["从来", "当时", "后来"] },
+      { name: "Acciones y relaciones", words: ["出差", "忘", "采访", "受伤", "照顾", "相爱"] },
+      { name: "Otras", words: ["那么"] },
+    ],
+    chars: [
+      { c: "海", m: "mar (radical 氵 agua)" },
+      { c: "忘", m: "olvidar (心 corazón debajo)" },
+      { c: "武", m: "marcial (武打片)" },
+      { c: "情", m: "sentimiento (radical 忄)" },
+      { c: "采", m: "recoger (采访)" },
+      { c: "访", m: "visitar, entrevistar (radical 讠)" },
+      { c: "受", m: "recibir, sufrir" },
+      { c: "伤", m: "herida (radical 亻)" },
+      { c: "顾", m: "cuidar, atender" },
+      { c: "广", m: "amplio (广东)" },
+      { c: "云", m: "nube (云南)" },
+      { c: "川", m: "río (四川)" },
+    ],
+    phonetics: [
+      "Repaso de finales con ü: ü, üe, üan, ün. Se pronuncian con labios redondeados (como la «u» francesa). Ejemplos: xūwù, jiéyuē, juéduàn, yuánlái, yùnshū, cānjūn.",
+      "Después de j, q, x, y la ü se escribe sin puntos (ju, qu, xu, yu, juan, quan, yuan, jun), pero se pronuncia igual.",
+      "不 (bù) cambia a bú delante de una sílaba de 4.º tono: bú qù, bú dòng (pero bù tīng, bù xué, bù chī).",
+    ],
+    radicals: [
+      { r: "马", name: "mǎzìpáng (caballo)", ex: "吗 妈 码 驾 驶" },
+      { r: "忄", name: "shùxīnpáng (corazón)", ex: "情 快 怕 惯 忙" },
+    ],
+    examTips: [
+      "Fíjate en la forma del examen: completar con la palabra correcta (当时 / 后来 / 从来 / 那么 / 出差), completar diálogos y pasar de afirmativo a negativo.",
+      "Negar siempre con 没, no con 不: 没去过. «Nunca» = 从来没……过.",
+      "Cantidad de veces: Verbo + 过 + 两次 (+ lugar). Con pronombre: 见过他两次.",
+      "Distingue las palabras de tiempo: 以前 (antes) · 当时 (en aquel momento) · 后来 (después, en una historia pasada).",
+    ],
+  },
+};
