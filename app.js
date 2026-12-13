@@ -1878,7 +1878,8 @@ function App() {
             background: "rgba(77,208,225,0.08)", color: "#4DD0E1", fontSize: 14, fontWeight: "bold",
             cursor: "pointer", fontFamily: FONT_UI
           }}>
-            <Lbl icon="bulb" size={18}>Guía de estudio · Libro 3</Lbl>
+            <Lbl icon="bulb" size={18}>学习指南 · Guía de estudio</Lbl>
+            <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>Libro 3 · resumen por unidad</div>
           </button>
 
           <button onClick={() => setMode("exam")} style={{
