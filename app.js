@@ -152,6 +152,8 @@ const UI_STRINGS = {
   home_subtitle_welcome: { es: "Tú eliges el tema: repasa todas las tarjetas de tus unidades seleccionadas", en: "You choose the topic: review all the cards from your selected units", fr: "Vous choisissez le thème : révisez toutes les cartes de vos unités sélectionnées" },
   construir_frases: { es: "Construir frases", en: "Build sentences", fr: "Construire des phrases" },
   disponibles_suffix: { es: "disponibles", en: "available", fr: "disponibles" },
+  guia_estudio: { es: "Guía de estudio", en: "Study guide", fr: "Guide d'étude" },
+  guia_estudio_sub: { es: "Libro 3 · resumen por unidad", en: "Book 3 · summary by unit", fr: "Livre 3 · résumé par unité" },
   patrones_gramaticales: { es: "Gramática", en: "Grammar", fr: "Grammaire" },
   sesion_mixta: { es: "🔀 Sesión mixta · repaso + escritura intercalados", en: "🔀 Mixed session · review + writing interleaved", fr: "🔀 Session mixte · révision + écriture entrelacées" },
   dir_short_prompt_zh: { es: "ES→中", en: "EN→中", fr: "FR→中" },
@@ -1878,8 +1880,8 @@ function App() {
             background: "rgba(77,208,225,0.08)", color: "#4DD0E1", fontSize: 14, fontWeight: "bold",
             cursor: "pointer", fontFamily: FONT_UI
           }}>
-            <Lbl icon="bulb" size={18}>学习指南 · Guía de estudio</Lbl>
-            <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>Libro 3 · resumen por unidad</div>
+            <Lbl icon="bulb" size={18}>学习指南 · {t("guia_estudio", lang)}</Lbl>
+            <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>{t("guia_estudio_sub", lang)}</div>
           </button>
 
           <button onClick={() => setMode("exam")} style={{
