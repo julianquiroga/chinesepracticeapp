@@ -1884,6 +1884,15 @@ function App() {
             <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>{t("guia_estudio_sub", lang)}</div>
           </button>
 
+          <button onClick={() => setMode("speak")} style={{
+            gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(129,199,132,0.4)",
+            background: "rgba(129,199,132,0.08)", color: "#81C784", fontSize: 14, fontWeight: "bold",
+            cursor: "pointer", fontFamily: FONT_UI
+          }}>
+            <Lbl icon="bulb" size={18}>口语 · {(SPEAK_TXT[lang] || SPEAK_TXT.es).title}</Lbl>
+            <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>{(SPEAK_TXT[lang] || SPEAK_TXT.es).sub}</div>
+          </button>
+
           <button onClick={() => setMode("exam")} style={{
             gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(255,157,61,0.4)",
             background: "rgba(255,157,61,0.08)", color: "#FF9D3D", fontSize: 14, fontWeight: "bold",
@@ -1909,6 +1918,9 @@ function App() {
   // Pantalla de opciones: dirección, audio, pinyin, selector de unidades, reiniciar progreso
   if (mode === "guide") return (
     <GuideScreen lang={lang} setMode={setMode} speak={speak} onExit={() => setMode("menu")} onPractice={guidePractice} />
+  );
+  if (mode === "speak") return (
+    <SpeakScreen lang={lang} setMode={setMode} onExit={() => setMode("menu")} />
   );
   if (mode === "guideExam") return (
     <ExamScreen cards={STUDY_CARDS.filter(c => c.unit === guideExamUnit)} lang={lang} showPinyin={showPinyin} onExit={() => setMode("guide")} />
