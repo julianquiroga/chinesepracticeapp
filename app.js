@@ -992,6 +992,34 @@ function TabBar({ activeMode, setMode, lang }) {
 
 // ---------- Componentes compartidos entre modos ----------
 
+// Fila de la portada: el carácter chino identifica el modo.
+function HomeRow({ glyph, title, sub, onClick, disabled, first }) {
+  return (
+    <button onClick={onClick} disabled={disabled} style={{
+      display: "flex", alignItems: "center", gap: 14, width: "100%", minHeight: 64, padding: "10px 16px",
+      background: "none", border: "none", borderTop: first ? "none" : CARD_BORDER, color: "white",
+      textAlign: "left", cursor: disabled ? "not-allowed" : "pointer"
+    }}>
+      <span lang="zh" aria-hidden="true" style={{ width: 32, flexShrink: 0, textAlign: "center", fontSize: 26, color: "#FF9D3D" }}>{glyph}</span>
+      <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <span style={{ fontSize: 15, fontWeight: 600 }}>{title}</span>
+        {sub && <span style={{ fontSize: 12, color: TEXT_3 }}>{sub}</span>}
+      </span>
+    </button>
+  );
+}
+
+// Hanzi sobre cuadrícula 田字格, como en un cuaderno de caligrafía.
+function Hanzi({ text, color, size = 42 }) {
+  return (
+    <div lang="zh" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 4, marginBottom: 10, fontSize: size, fontWeight: "bold", color }}>
+      {Array.from(text || "").map((ch, i) => /[一-鿿]/.test(ch)
+        ? <span key={i} className="gwc-tzg">{ch}</span>
+        : <span key={i}>{ch}</span>)}
+    </div>
+  );
+}
+
 // Resumen de progreso (dominadas / aprendiendo / nuevas) para las pantallas hub.
 function ProgressSummary({ title, counts, lang }) {
   const total = counts.mastered + counts.learning + counts.new;
@@ -1795,12 +1823,7 @@ function App() {
               </div>
             </div>
           </div>
-        ) : (
-          <div style={{ background: "rgba(255,255,255,0.05)", borderRadius: 18, padding: "18px 16px", marginBottom: 14, textAlign: "center" }}>
-            <p style={{ color: "#FF9D3D", fontSize: 15, fontWeight: "bold", margin: "0 0 4px 0", fontFamily: FONT_UI }}>{t("bienvenido_title", lang)}</p>
-            <p style={{ color: "#aaa", fontSize: 12, margin: 0, fontFamily: FONT_UI }}>{t("bienvenido_hint", lang)}</p>
-          </div>
-        )}
+        ) : null}
 
         {/* Repaso de hoy */}
         <div style={{
@@ -1836,80 +1859,22 @@ function App() {
           )}
         </div>
 
-        {/* Navegación principal */}
-        <button onClick={startStudy} disabled={selCount === 0} style={{
-          width: "100%", padding: "18px 0", borderRadius: 16, border: "none", marginBottom: 4,
-          background: selCount === 0 ? "#444" : GRAD_PRIMARY,
-          color: "white", fontSize: 17, fontWeight: "bold", cursor: selCount === 0 ? "not-allowed" : "pointer",
-          fontFamily: FONT_UI, letterSpacing: 0.5, boxShadow: "0 4px 20px rgba(255,107,53,0.35)"
-        }}>
-          <Lbl icon="layers" size={21}>{noEmoji(t("flashcards_btn", lang))} · {STUDY_CARDS.filter(inSel).length} {t("tarjetas_suffix", lang)}</Lbl>
-        </button>
-        <p style={{ textAlign: "center", color: TEXT_3, fontSize: 11, margin: "0 0 10px 0", fontFamily: FONT_UI }}>
+        {/* Modos de estudio: una sola lista. Construir y Gramática ya viven en la barra inferior. */}
+        <div style={{ background: "rgba(255,255,255,0.04)", border: CARD_BORDER, borderRadius: 18, overflow: "hidden", marginBottom: 10 }}>
+          <HomeRow glyph="卡" first onClick={startStudy} disabled={selCount === 0}
+            title={noEmoji(t("flashcards_btn", lang))}
+            sub={`${STUDY_CARDS.filter(inSel).length} ${t("tarjetas_suffix", lang)}`} />
+          <HomeRow glyph="书" onClick={() => setMode("guide")} title={t("guia_estudio", lang)} sub={t("guia_estudio_sub", lang)} />
+          <HomeRow glyph="说" onClick={() => setMode("speak")} title={(SPEAK_TXT[lang] || SPEAK_TXT.es).title} sub={(SPEAK_TXT[lang] || SPEAK_TXT.es).sub} />
+          <HomeRow glyph="考" onClick={() => setMode("exam")} title={ex("title", lang)} />
+          <HomeRow glyph="混" onClick={startMixed} disabled={dueCards.length === 0 && STUDY_CARDS.filter(inSel).length === 0}
+            title={noEmoji(t("sesion_mixta", lang)).split(" · ")[0]} sub={noEmoji(t("sesion_mixta", lang)).split(" · ")[1]} />
+        </div>
+        <p style={{ textAlign: "center", color: TEXT_3, fontSize: 12, margin: 0, lineHeight: 1.5 }}>
           {hasHistory
             ? `${studyDir === "es→zh" ? t("dir_short_prompt_zh", lang) : t("dir_short_zh_prompt", lang)} · ${selCount} ${t(groupBy === "hsk" ? "cambiar_en_opciones_hsk" : "cambiar_en_opciones", lang)}`
             : t("home_subtitle_welcome", lang)}
         </p>
-
-        {/* Modos secundarios en grilla 2x2 — menos scroll, se ve más panel que lista */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 18 }}>
-          <button onClick={() => setMode("buildHub")} style={{
-            padding: "14px 8px", borderRadius: 16, border: "none",
-            background: GRAD_BUILD,
-            color: "white", cursor: "pointer", fontFamily: FONT_UI,
-            display: "flex", flexDirection: "column", alignItems: "center", gap: 4
-          }}>
-            <Icon name="build" size={26} />
-            <span style={{ fontSize: 13, fontWeight: "bold", textAlign: "center" }}>{t("construir_frases", lang)}</span>
-            <span style={{ fontSize: 11, opacity: 0.85 }}>{buildableCards.length} {t("disponibles_suffix", lang)}</span>
-          </button>
-
-          <button onClick={() => setMode("patterns")} style={{
-            padding: "14px 8px", borderRadius: 16,
-            border: "2px solid rgba(255,157,61,0.4)", background: "rgba(255,157,61,0.08)",
-            color: "#FF9D3D", cursor: "pointer", fontFamily: FONT_UI,
-            display: "flex", flexDirection: "column", alignItems: "center", gap: 4
-          }}>
-            <Icon name="patterns" size={26} />
-            <span style={{ fontSize: 13, fontWeight: "bold", textAlign: "center" }}>{t("patrones_gramaticales", lang)}</span>
-            <span style={{ fontSize: 11, opacity: 0.85 }}>{grammarCards.length}</span>
-          </button>
-
-          <button onClick={() => setMode("guide")} style={{
-            gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(77,208,225,0.4)",
-            background: "rgba(77,208,225,0.08)", color: "#4DD0E1", fontSize: 14, fontWeight: "bold",
-            cursor: "pointer", fontFamily: FONT_UI
-          }}>
-            <Lbl icon="bulb" size={18}>学习指南 · {t("guia_estudio", lang)}</Lbl>
-            <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>{t("guia_estudio_sub", lang)}</div>
-          </button>
-
-          <button onClick={() => setMode("speak")} style={{
-            gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(129,199,132,0.4)",
-            background: "rgba(129,199,132,0.08)", color: "#81C784", fontSize: 14, fontWeight: "bold",
-            cursor: "pointer", fontFamily: FONT_UI
-          }}>
-            <Lbl icon="bulb" size={18}>口语 · {(SPEAK_TXT[lang] || SPEAK_TXT.es).title}</Lbl>
-            <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>{(SPEAK_TXT[lang] || SPEAK_TXT.es).sub}</div>
-          </button>
-
-          <button onClick={() => setMode("exam")} style={{
-            gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(255,157,61,0.4)",
-            background: "rgba(255,157,61,0.08)", color: "#FF9D3D", fontSize: 14, fontWeight: "bold",
-            cursor: "pointer", fontFamily: FONT_UI
-          }}>
-            <Lbl icon="trophy" size={18}>考试 · {ex("title", lang)}</Lbl>
-          </button>
-
-          <button onClick={startMixed} disabled={dueCards.length === 0 && STUDY_CARDS.filter(inSel).length === 0} style={{
-            gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(123,31,162,0.4)",
-            background: "rgba(123,31,162,0.1)", color: "#BA68C8", fontSize: 14, fontWeight: "bold",
-            cursor: "pointer", fontFamily: FONT_UI
-          }}>
-            <Lbl icon="shuffle" size={18}>{noEmoji(t("sesion_mixta", lang)).split(" · ")[0]}</Lbl>
-            <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>{noEmoji(t("sesion_mixta", lang)).split(" · ")[1]}</div>
-          </button>
-        </div>
       </div>
       <TabBar activeMode={mode} setMode={setMode} lang={lang} />
     </div>
@@ -1992,15 +1957,15 @@ function App() {
         ].map(toggle => (
           <div key={toggle.key} style={{ background: "rgba(255,255,255,0.07)", borderRadius: 16, padding: "12px 16px", marginBottom: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ color: TEXT_2, fontSize: 13, fontFamily: FONT_UI }}>{t(toggle.key, lang)}</span>
-            <div onClick={() => toggle.set(p => !p)} style={{
-              width: 44, height: 24, borderRadius: 12, background: toggle.val ? "#EF6C00" : "#7A6A5C",
+            <button role="switch" aria-checked={toggle.val} aria-label={t(toggle.key, lang)} onClick={() => toggle.set(p => !p)} style={{
+              border: "none", padding: 0, flexShrink: 0, width: 44, height: 24, borderRadius: 12, background: toggle.val ? "#EF6C00" : "#7A6A5C",
               cursor: "pointer", position: "relative", transition: "background 0.3s"
             }}>
               <div style={{
                 width: 20, height: 20, borderRadius: "50%", background: "white",
                 position: "absolute", top: 2, left: toggle.val ? 22 : 2, transition: "left 0.3s"
               }} />
-            </div>
+            </button>
           </div>
         ))}
         {/* Límite diario de repaso */}
@@ -2646,7 +2611,7 @@ function App() {
             ) : (
               <>
                 {mixedCard.emoji && <div style={{ fontSize: 34, marginBottom: 4 }}>{mixedCard.emoji}</div>}
-                <div style={{ fontSize: 38, fontWeight: "bold", color: mixedColor.accent, marginBottom: 4, textAlign: "center" }}>{mixedCard.zh}</div>
+                <Hanzi text={mixedCard.zh} color={mixedColor.accent} size={38} />
                 {showPinyin && <div style={{ fontSize: 15, marginBottom: 6, color: TONE_COLORS_LIGHT[0] }}>{renderPinyinTone(mixedCard.py, false)}</div>}
                 <div style={{ fontSize: 18, color: "#333", marginBottom: 12, textAlign: "center" }}>{cardText(mixedCard, "es", lang)}</div>
                 <SpeakButton text={mixedCard.zh} speak={speak} speaking={speaking} color={mixedColor.accent} variant="label" label={t("escuchar_de_nuevo", lang)} error={speechError} lang={lang} />
@@ -2947,7 +2912,7 @@ function App() {
               )}
               {studyDir === "zh→es" && (
                 <>
-                  <div style={{ fontSize: 42, fontWeight: "bold", color: "white", marginBottom: 12, textAlign: "center" }}>{card.zh}</div>
+                  <Hanzi text={card.zh} color="white" />
                   <SpeakButton text={card.zh} speak={speak} speaking={speaking} variant="front" error={speechError} lang={lang} />
                   <FrontPinyinReveal pinyin={card.py} cardId={card.id} showPinyin={showPinyin} lang={lang} />
                 </>
@@ -2970,7 +2935,7 @@ function App() {
           ) : (
             <div key={`b${card.id}`} className="gwc-face">
               {card.emoji && <div style={{ fontSize: 34, marginBottom: 4 }}>{card.emoji}</div>}
-              <div style={{ fontSize: 38, fontWeight: "bold", color: color.accent, marginBottom: 4, textAlign: "center" }}>{back_zh}</div>
+              <Hanzi text={back_zh} color={color.accent} size={38} />
               {showPinyin && <div style={{ fontSize: 15, marginBottom: 6, color: TONE_COLORS_LIGHT[0] }}>{renderPinyinTone(back_py, false)}</div>}
               <div style={{ fontSize: 18, color: "#333", marginBottom: 12, textAlign: "center" }}>{back_es}</div>
 
