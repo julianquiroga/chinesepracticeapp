@@ -209,6 +209,7 @@ function ExploreScreen({ cards, lang, speak, statusOf, showPinyin, onPractice, o
   const [q, setQ] = React.useState("");
   const [topic, setTopic] = React.useState(null);
   const [openId, setOpenId] = React.useState(null);
+  useBackLayer(openId != null, () => setOpenId(null));
   const [limit, setLimit] = React.useState(60);
   const topicOf = topicFn || ((c) => displayUnitName(c, lang).split("·").pop().trim());
 
@@ -517,11 +518,13 @@ function GrammarRow({ card, cat, lang, status, hasTip, onOpen }) {
 
 // Grupos abiertos de la lista; se conservan al entrar y salir de una ficha.
 let GRAMMAR_OPEN = {};
+let GRAMMAR_FILTERS = { catKey: null, sort: "level", q: "" };
 
 function GrammarListScreen({ cards, lang, statusOf, onOpen, onPractice }) {
-  const [catKey, setCatKey] = React.useState(null);
-  const [sort, setSort] = React.useState("level");
-  const [q, setQ] = React.useState("");
+  const [catKey, setCatKey] = React.useState(GRAMMAR_FILTERS.catKey);
+  const [sort, setSort] = React.useState(GRAMMAR_FILTERS.sort);
+  const [q, setQ] = React.useState(GRAMMAR_FILTERS.q);
+  GRAMMAR_FILTERS = { catKey, sort, q };
   const [view, setView] = React.useState("mine");
   const [openGroups, setOpenGroups] = React.useState(GRAMMAR_OPEN);
   const tips = window.GRAMMAR_TIPS || {};
@@ -666,8 +669,11 @@ function posLabel(pos, lang) {
   return l ? l[LANG_IDX[lang] ?? 0] : (lang === "en" ? "Other" : lang === "fr" ? "Autre" : "Otros");
 }
 
+let HSK_LIB_LEVEL = 1; // se conserva al salir a practicar y volver
+
 function HskLibrary({ lang, speak, statusOf, showPinyin, onPractice, onStudy, onStudyMissing }) {
-  const [level, setLevel] = React.useState(1);
+  const [level, setLevel] = React.useState(HSK_LIB_LEVEL);
+  HSK_LIB_LEVEL = level;
   const [cover, setCover] = React.useState("all");
   const [tick, setTick] = React.useState(0);
   React.useEffect(() => {

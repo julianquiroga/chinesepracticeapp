@@ -27,7 +27,7 @@ const UI_STRINGS = {
   ver_pinyin: { es: "拼 Ver pinyin", en: "拼 View pinyin", fr: "拼 Voir le pinyin" },
   ver_traduccion: { es: "🇲🇽 Ver traducción", en: "🇺🇸 View translation", fr: "🇫🇷 Voir la traduction" },
   sin_audio: { es: "Esta tarjeta no tiene audio disponible", en: "This card has no audio available", fr: "Cette carte n'a pas d'audio disponible" },
-  menu_back: { es: "← Menú", en: "← Menu", fr: "← Menu" },
+  menu_back: { es: "← Volver", en: "← Back", fr: "← Retour" },
   categorias_back: { es: "← Categorías", en: "← Categories", fr: "← Catégories" },
   explorar_title: { es: "Explorar vocabulario", en: "Explore vocabulary", fr: "Explorer le vocabulaire" },
   explorar_desc: { es: "Toca cualquier palabra para escucharla, ver sus tonos y un ejemplo.", en: "Tap any word to hear it, see its tones and an example.", fr: "Touchez un mot pour l'écouter, voir ses tons et un exemple." },
@@ -49,7 +49,7 @@ const UI_STRINGS = {
   gram_sort_level: { es: "Por nivel HSK", en: "By HSK level", fr: "Par niveau HSK" },
   gram_sort_unit: { es: "Por unidad", en: "By unit", fr: "Par unité" },
   gram_practicar: { es: "Practicar {n}", en: "Practice {n}", fr: "Pratiquer {n}" },
-  gram_back: { es: "← Gramática", en: "← Grammar", fr: "← Grammaire" },
+  gram_back: { es: "← Volver", en: "← Back", fr: "← Retour" },
   radicales_title: { es: "Anatomía de radicales", en: "Radical anatomy", fr: "Anatomie des radicaux" },
   radical_label: { es: "Radical", en: "Radical", fr: "Radical" },
   historia_title: { es: "Historia mnemotécnica:", en: "Memory story:", fr: "Histoire mnémotechnique :" },
@@ -954,6 +954,23 @@ function uniqueCharsFor(inSelection, pool = ALL_CARDS) {
   return chars;
 }
 
+// ---------- Navegación "Volver" ----------
+// Capas internas (una ficha abierta, una unidad de la guía, un examen en curso) que
+// "atrás" debe cerrar antes de salir de la pantalla.
+const BACK_LAYERS = [];
+function useBackLayer(active, close) {
+  const ref = React.useRef(close);
+  ref.current = close;
+  React.useEffect(() => {
+    if (!active) return;
+    const layer = () => ref.current();
+    BACK_LAYERS.push(layer);
+    return () => { const i = BACK_LAYERS.indexOf(layer); if (i >= 0) BACK_LAYERS.splice(i, 1); };
+  }, [active]);
+}
+// Pantallas raíz (barra inferior): al entrar, se olvida el recorrido anterior.
+const ROOT_MODES = ["menu", "patterns", "buildHub", "writingHub", "vocabHub"];
+
 function TabBar({ activeMode, setMode, lang }) {
   return (
     <>
@@ -1208,21 +1225,48 @@ function App() {
     () => groupBy === "hsk" ? ALL_CARDS.concat(selectedLevels.flatMap(l => HSK_VIRTUAL[l] || [])) : ALL_CARDS,
     [groupBy, selectedLevels, hskTick]);
   const toggleLevel = (l) => setSelectedLevels(prev => prev.includes(l) ? prev.filter(x => x !== l) : [...prev, l]);
-  const [mode, setMode] = useState("menu");
-  // Gesto/botón "atrás" del sistema (swipe desde el borde en Android/iOS): sube un
-  // nivel en la app en vez de salir. Siempre hay a lo sumo una entrada extra en el
-  // historial mientras no estemos en el menú.
+  const [mode, setModeState] = useState("menu");
+  // setMode recuerda de dónde venimos; goBack vuelve exactamente ahí (botón en pantalla y gesto del sistema).
+  const modeRef = useRef("menu");
+  const stackRef = useRef([]);
+  const scrollRef = useRef({});
+  const restoreRef = useRef(0);
+  const show = (next) => { modeRef.current = next; setModeState(next); };
+  const setMode = (next) => {
+    const cur = modeRef.current;
+    if (next === cur) return;
+    scrollRef.current[cur] = window.scrollY;
+    restoreRef.current = 0;
+    const stack = stackRef.current;
+    const seen = stack.indexOf(next);
+    // Resultados y el ida y vuelta de la sesión mixta reemplazan la pantalla: no se "vuelve" a ellos.
+    const replaces = ["results", "buildResults"].includes(next) || ["results", "buildResults"].includes(cur)
+      || (cur === "mixed" && next === "writing") || (cur === "writing" && next === "mixed");
+    if (ROOT_MODES.includes(next)) stackRef.current = [];
+    else if (seen >= 0) stackRef.current = stack.slice(0, seen);
+    else {
+      if (!replaces) stack.push(cur);
+      if (next === "guide") GUIDE_VIEW = { unit: null, tab: "resumen" };
+    }
+    show(next);
+  };
+  const goBack = () => {
+    const prev = stackRef.current.pop() || "menu";
+    restoreRef.current = scrollRef.current[prev] || 0;
+    show(prev);
+  };
+  React.useLayoutEffect(() => { window.scrollTo(0, restoreRef.current); }, [mode]);
+  // Gesto/botón "atrás" del sistema (swipe desde el borde en Android/iOS): hace lo mismo que
+  // "Volver". Siempre hay a lo sumo una entrada extra en el historial fuera del menú.
   const navRef = useRef({ marker: false, skip: false });
   useEffect(() => {
-    const PARENT = {
-      explore: "vocabHub", hskLib: "vocabHub", patternDetail: "patterns",
-      build: "buildHub", buildResults: "buildHub", writing: "writingHub",
-    };
     const onPop = () => {
       const n = navRef.current;
       if (n.skip) { n.skip = false; return; }
       n.marker = false;
-      setMode(prev => PARENT[prev] || "menu");
+      if (!BACK_LAYERS.length) { goBack(); return; }
+      BACK_LAYERS[BACK_LAYERS.length - 1]();
+      if (modeRef.current !== "menu") { window.history.pushState({ nova: 1 }, ""); n.marker = true; }
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -1457,6 +1501,7 @@ function App() {
   const startWriting = (dueOnly = false) => {
     const source = dueOnly ? writeDueChars : writableChars;
     const shuffled = shuffle(source);
+    setMixedFromWrite(false);
     setWriteDeck(shuffled);
     setWriteIdx(0);
     setWriteComplete(false);
@@ -1470,7 +1515,7 @@ function App() {
         setMixedFromWrite(false);
         advanceMixed();
       } else {
-        setMode("menu");
+        goBack();
       }
     } else {
       setWriteIdx(i => i + 1);
@@ -1614,6 +1659,7 @@ function App() {
   const practiceWordStrokes = (card) => {
     const chars = uniqueCharsFor(() => true, [card]);
     if (!chars.length) return;
+    setMixedFromWrite(false);
     setWriteDeck(chars);
     setWriteIdx(0);
     setWriteComplete(false);
@@ -1882,24 +1928,28 @@ function App() {
 
   // Pantalla de opciones: dirección, audio, pinyin, selector de unidades, reiniciar progreso
   if (mode === "guide") return (
-    <GuideScreen lang={lang} setMode={setMode} speak={speak} onExit={() => setMode("menu")} onPractice={guidePractice} />
+    <GuideScreen lang={lang} setMode={setMode} speak={speak} onExit={goBack} onPractice={guidePractice} />
   );
   if (mode === "speak") return (
-    <SpeakScreen lang={lang} setMode={setMode} onExit={() => setMode("menu")} />
+    <SpeakScreen lang={lang} setMode={setMode} onExit={goBack} />
   );
   if (mode === "guideExam") return (
-    <ExamScreen cards={STUDY_CARDS.filter(c => c.unit === guideExamUnit)} lang={lang} showPinyin={showPinyin} onExit={() => setMode("guide")} />
+    <ExamScreen cards={STUDY_CARDS.filter(c => c.unit === guideExamUnit)} lang={lang} showPinyin={showPinyin} onExit={goBack} />
   );
 
   if (mode === "exam") return (
-    <ExamScreen cards={STUDY_CARDS.filter(inSel)} lang={lang} showPinyin={showPinyin} onExit={() => setMode("menu")} />
+    <ExamScreen cards={STUDY_CARDS.filter(inSel)} lang={lang} showPinyin={showPinyin} onExit={goBack} />
   );
 
   if (mode === "settings") return (
     <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 16px", paddingBottom: "calc(24px + 76px + env(safe-area-inset-bottom, 0px))", fontFamily: FONT_UI }}>
       <div style={{ maxWidth: 500, width: "100%" }}>
-        <div style={{ textAlign: "center", marginBottom: 20 }}>
+        <div style={{ display: "flex", alignItems: "center", marginBottom: 16 }}>
+          <span style={{ flex: 1 }}>
+            <button onClick={goBack} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontFamily: FONT_UI, padding: "8px 8px 8px 0", minHeight: 44 }}>{t("menu_back", lang)}</button>
+          </span>
           <span style={{ color: "#FF9D3D", fontSize: 15, fontWeight: "bold", fontFamily: FONT_UI }}>{t("opciones_title", lang)}</span>
+          <span style={{ flex: 1 }} />
         </div>
 
         {/* Idioma */}
@@ -2184,7 +2234,7 @@ function App() {
       <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 16px", fontFamily: FONT_UI }}>
         <div style={{ maxWidth: 480, width: "100%" }}>
           <PatternDetailView card={card} index={idx} total={navCards.length} lang={lang} speak={speak} showPinyin={showPinyin}
-            onBack={() => setMode("patterns")}
+            onBack={goBack}
             onPrev={() => setOpenPatternId(navCards[Math.max(0, idx - 1)].id)}
             onNext={() => setOpenPatternId(navCards[Math.min(navCards.length - 1, idx + 1)].id)} />
         </div>
@@ -2309,7 +2359,7 @@ function App() {
   );
 
   if (mode === "hskLib") return (
-    <HubScreen title={t("hsklib_title", lang)} icon="trophy" titleColor="#FFA726" mode="vocabHub" setMode={setMode} lang={lang} onBack={() => setMode("vocabHub")} backLabel={t("back_vocab", lang)}
+    <HubScreen title={t("hsklib_title", lang)} icon="trophy" titleColor="#FFA726" mode="vocabHub" setMode={setMode} lang={lang} onBack={goBack} backLabel={t("menu_back", lang)}
       description={t("hsklib_desc", lang)}>
       <HskLibrary lang={lang} speak={speak} statusOf={(id) => statusFor(id, progress)} showPinyin={showPinyin}
         onPractice={practiceWordStrokes} onStudy={studyOneCard} onStudyMissing={studyMissing} />
@@ -2317,7 +2367,7 @@ function App() {
   );
 
   if (mode === "explore") return (
-    <HubScreen title={t("explorar_title", lang)} icon="compass" titleColor="#26C6DA" mode="vocabHub" setMode={setMode} lang={lang} onBack={() => setMode("vocabHub")} backLabel={t("back_vocab", lang)}
+    <HubScreen title={t("explorar_title", lang)} icon="compass" titleColor="#26C6DA" mode="vocabHub" setMode={setMode} lang={lang} onBack={goBack} backLabel={t("menu_back", lang)}
       description={t("explorar_desc", lang)}>
       <ExploreScreen cards={vocabCards} lang={lang} speak={speak} statusOf={(id) => statusFor(id, progress)} showPinyin={showPinyin}
         onPractice={practiceWordStrokes} onStudy={studyOneCard} />
@@ -2383,7 +2433,7 @@ function App() {
       <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 16px", fontFamily: FONT_UI }}>
         <div style={{ maxWidth: 480, width: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-            <button onClick={() => setMode(isVocab ? "vocabHub" : "writingHub")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
+            <button onClick={goBack} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
             <span style={{ color: TEXT_2, fontSize: 13 }}>{selCount} {t(groupBy === "hsk" ? "niveles_suffix" : "unidades_suffix", lang)}</span>
           </div>
           <h2 style={{ color: "white", fontSize: 20, textAlign: "center", margin: "6px 0 16px 0" }}><Lbl icon="chart" size={22}>{isVocab ? t("mastery_title_vocab", lang) : t("mastery_title_chars", lang)}</Lbl></h2>
@@ -2453,7 +2503,7 @@ function App() {
       <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 16px", fontFamily: FONT_UI }}>
         <div style={{ maxWidth: 480, width: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <button onClick={() => setMode("menu")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
+            <button onClick={goBack} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, padding: "8px 8px 8px 0", minHeight: 44 }}>{t("menu_back", lang)}</button>
             <span style={{ color: TEXT_2, fontSize: 13 }}>{writeIdx + 1} / {writeDeck.length}</span>
             <span style={{ color: "#C6501F", fontSize: 12, background: "rgba(255,255,255,0.1)", padding: "3px 10px", borderRadius: 20, fontWeight: "bold" }}>
               <Lbl icon="check" size={14} gap={5}>{writeStats.done}</Lbl>
@@ -2561,7 +2611,7 @@ function App() {
       <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 16px", fontFamily: FONT_UI }}>
         <div style={{ maxWidth: 480, width: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <button onClick={() => setMode("menu")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
+            <button onClick={goBack} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, padding: "8px 8px 8px 0", minHeight: 44 }}>{t("menu_back", lang)}</button>
             <span style={{ color: TEXT_2, fontSize: 13 }}>{mixedIdx + 1} / {mixedQueue.length}</span>
             <span style={{ color: mixedColor.accent, fontSize: 12, background: "rgba(255,255,255,0.1)", padding: "3px 10px", borderRadius: 20, fontWeight: "bold" }}>
               {t("sesion_mixta_badge", lang)}
@@ -2643,7 +2693,7 @@ function App() {
 
           {/* Top bar */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <button onClick={() => setMode("menu")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
+            <button onClick={goBack} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, padding: "8px 8px 8px 0", minHeight: 44 }}>{t("menu_back", lang)}</button>
             <span style={{ color: TEXT_2, fontSize: 13 }}>{buildIdx + 1} / {buildDeck.length}</span>
             <span style={{ color: TEXT_2, fontSize: 12, background: "rgba(255,255,255,0.08)", padding: "4px 12px", borderRadius: 20, fontWeight: "bold" }}>
               <Lbl gap={6}><LevelDot color={LEVEL_COLORS[builderLevel]} />{isHard ? "听写" : isMedium ? noEmoji(t("nivel_medio", lang)) : noEmoji(t("nivel_facil", lang))}</Lbl>
@@ -2819,7 +2869,7 @@ function App() {
 
         {/* Top bar */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <button onClick={() => setMode("menu")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
+          <button onClick={goBack} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, padding: "8px 8px 8px 0", minHeight: 44 }}>{t("menu_back", lang)}</button>
           <span style={{ color: TEXT_2, fontSize: 13 }}>{currentIdx + 1} / {deck.length}</span>
           <span style={{ color: TEXT_2, fontSize: 12, background: "rgba(255,255,255,0.08)", padding: "4px 12px", borderRadius: 20, fontWeight: "bold" }}>
             <Lbl gap={6}><LevelDot color={color.light || color.accent} />{groupBy === "hsk" || card.hskExtra ? hskShort(cardHsk(card)) : card.unit <= 10 || card.unit === 99 ? displayUnitName(card, lang) : (() => { const b = bookInfo(card.unit); return b ? `L${b.book} · U${b.num}` : displayUnitName(card, lang); })()}</Lbl>
@@ -2950,14 +3000,6 @@ function App() {
         )}
         {flipped && (
           <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-            {currentIdx > 0 && (
-              <button onClick={prevCard} style={{
-                padding: "14px 10px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.2)",
-                background: "rgba(255,255,255,0.06)", color: "#aaa", fontSize: 12, cursor: "pointer"
-              }}>
-                {t("anterior", lang)}
-              </button>
-            )}
             {[
               { key: "no_la_se", icon: "xcircle", value: RATING.dontKnow, color: "#F44336", bg: "rgba(244,67,54,0.15)" },
               { key: "casi", icon: "almost", value: RATING.almost, color: "#FF9D3D", bg: "rgba(255,157,61,0.15)" },
@@ -2976,14 +3018,6 @@ function App() {
 
         {!flipped && (
           <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-            {currentIdx > 0 && (
-              <button onClick={prevCard} style={{
-                padding: "14px 16px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.2)",
-                background: "rgba(255,255,255,0.06)", color: "#aaa", fontSize: 13, cursor: "pointer"
-              }}>
-                {t("anterior", lang)}
-              </button>
-            )}
             <button onClick={() => { haptic(8); setFlipped(true); }} style={{
               flex: 1, minHeight: 52, padding: "14px 0", borderRadius: 14, border: "2px solid rgba(255,107,53,0.4)",
               background: "rgba(255,107,53,0.1)", color: "#FF9D3D", fontSize: 14, fontWeight: "bold", cursor: "pointer"
@@ -2991,6 +3025,12 @@ function App() {
               <Lbl icon={isReference ? "vocab" : "eye"} size={17}>{isReference ? t("ver_explicacion", lang) : t("revelar", lang)}</Lbl>
             </button>
           </div>
+        )}
+
+        {currentIdx > 0 && (
+          <button onClick={prevCard} style={{ display: "block", margin: "8px auto 0", minHeight: 44, padding: "0 16px", background: "none", border: "none", color: TEXT_2, fontSize: 13, cursor: "pointer", fontFamily: FONT_UI }}>
+            {t("anterior", lang)}
+          </button>
         )}
 
         {/* Mini stats */}
