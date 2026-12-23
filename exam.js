@@ -29,6 +29,7 @@ const EXAM_STR = {
   score: { es: "Puntaje", en: "Score", fr: "Note" },
   again: { es: "Nuevo examen", en: "New exam", fr: "Nouvel examen" },
   exit: { es: "Salir", en: "Exit", fr: "Quitter" },
+  confirm_exit: { es: "¿Salir del examen? Se perderán tus respuestas.", en: "Leave the exam? Your answers will be lost.", fr: "Quitter l'examen ? Vos réponses seront perdues." },
   answer: { es: "Respuesta:", en: "Answer:", fr: "Réponse :" },
   time_up: { es: "¡Se acabó el tiempo!", en: "Time's up!", fr: "Temps écoulé !" },
   q_means: { es: "Significa:", en: "It means:", fr: "Signifie :" },
@@ -164,6 +165,11 @@ function ExamScreen({ cards, lang, showPinyin, onExit }) {
     if (exam && !done && left <= 0) { setTimeUp(true); setDone(true); window.scrollTo(0, 0); }
   }, [left, exam, done]);
 
+  // Con un examen en curso, salir (botón o gesto "atrás") pide confirmación.
+  const running = !!exam && !done;
+  const leave = () => { if (!running || window.confirm(ex("confirm_exit", lang))) onExit(); };
+  useBackLayer(running, leave);
+
   const set = (k, v) => !done && setAns(a => ({ ...a, [k]: v }));
   const pinyin = (py) => showPinyin && py ? <div style={{ color: TEXT_3, fontSize: 12, marginTop: 2 }}>{py}</div> : null;
   const wrap = { minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 16px", paddingBottom: 40, fontFamily: FONT_UI };
@@ -219,7 +225,7 @@ function ExamScreen({ cards, lang, showPinyin, onExit }) {
   return (
     <div style={wrap}><div style={{ maxWidth: 520, width: "100%" }}>
       <div style={{ position: "sticky", top: 0, zIndex: 20, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", marginBottom: 6, borderRadius: 14, background: "rgba(12,14,19,0.95)", border: CARD_BORDER }}>
-        <button onClick={onExit} style={{ background: "none", border: "none", color: TEXT_3, fontSize: 14, cursor: "pointer", fontFamily: FONT_UI }}>← {ex("exit", lang)}</button>
+        <button onClick={leave} style={{ background: "none", border: "none", color: TEXT_3, fontSize: 14, cursor: "pointer", fontFamily: FONT_UI }}>← {ex("exit", lang)}</button>
         {done
           ? <b style={{ color: ACCENT }}>{ex("score", lang)}: {total}/40</b>
           : <b style={{ color: left < 300 ? "#FF8A80" : "#fff", fontVariantNumeric: "tabular-nums" }}>{mm}:{ss}</b>}

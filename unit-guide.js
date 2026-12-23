@@ -40,9 +40,14 @@ function GuideLine({ zh, py, es, who, speak }) {
 const guideCard = { background: "rgba(255,255,255,0.05)", borderRadius: 16, padding: "14px 16px", marginBottom: 12 };
 const guideH = { color: "#FF9D3D", fontSize: 14, fontWeight: "bold", margin: "0 0 8px 0" };
 
+// Unidad y pestaña abiertas: se conservan al salir a practicar y volver.
+let GUIDE_VIEW = { unit: null, tab: "resumen" };
+
 function GuideScreen({ onExit, onPractice, speak, setMode, lang }) {
-  const [unit, setUnit] = React.useState(null);
-  const [tab, setTab] = React.useState("resumen");
+  const [unit, setUnit] = React.useState(GUIDE_VIEW.unit);
+  const [tab, setTab] = React.useState(GUIDE_VIEW.tab);
+  GUIDE_VIEW = { unit, tab };
+  useBackLayer(unit != null, () => setUnit(null));
   const guides = window.UNIT_GUIDES || {};
   const g = unit != null ? guides[unit] : null;
 
@@ -238,7 +243,7 @@ function GuideScreen({ onExit, onPractice, speak, setMode, lang }) {
     <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 16px", paddingBottom: "calc(20px + 76px + env(safe-area-inset-bottom))", fontFamily: FONT_UI }}>
       <div style={{ maxWidth: 480, width: "100%" }}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: 16 }}>
-          <button onClick={() => (g ? setUnit(null) : onExit())} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontFamily: FONT_UI, padding: "8px 4px", flex: 1, textAlign: "left" }}>← {g ? "Unidades" : "Menú"}</button>
+          <button onClick={() => (g ? setUnit(null) : onExit())} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontFamily: FONT_UI, padding: "8px 4px", flex: 1, textAlign: "left" }}>← {g ? "Unidades" : "Volver"}</button>
           <span style={{ color: "#FF9D3D", fontSize: 16, fontWeight: "bold" }}><Lbl icon="bulb" size={19}>Guía de estudio</Lbl></span>
           <span style={{ flex: 1, display: "flex", justifyContent: "flex-end" }}><SettingsGearButton setMode={setMode} /></span>
         </div>

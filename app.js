@@ -27,7 +27,7 @@ const UI_STRINGS = {
   ver_pinyin: { es: "拼 Ver pinyin", en: "拼 View pinyin", fr: "拼 Voir le pinyin" },
   ver_traduccion: { es: "🇲🇽 Ver traducción", en: "🇺🇸 View translation", fr: "🇫🇷 Voir la traduction" },
   sin_audio: { es: "Esta tarjeta no tiene audio disponible", en: "This card has no audio available", fr: "Cette carte n'a pas d'audio disponible" },
-  menu_back: { es: "← Menú", en: "← Menu", fr: "← Menu" },
+  menu_back: { es: "← Volver", en: "← Back", fr: "← Retour" },
   categorias_back: { es: "← Categorías", en: "← Categories", fr: "← Catégories" },
   explorar_title: { es: "Explorar vocabulario", en: "Explore vocabulary", fr: "Explorer le vocabulaire" },
   explorar_desc: { es: "Toca cualquier palabra para escucharla, ver sus tonos y un ejemplo.", en: "Tap any word to hear it, see its tones and an example.", fr: "Touchez un mot pour l'écouter, voir ses tons et un exemple." },
@@ -49,7 +49,7 @@ const UI_STRINGS = {
   gram_sort_level: { es: "Por nivel HSK", en: "By HSK level", fr: "Par niveau HSK" },
   gram_sort_unit: { es: "Por unidad", en: "By unit", fr: "Par unité" },
   gram_practicar: { es: "Practicar {n}", en: "Practice {n}", fr: "Pratiquer {n}" },
-  gram_back: { es: "← Gramática", en: "← Grammar", fr: "← Grammaire" },
+  gram_back: { es: "← Volver", en: "← Back", fr: "← Retour" },
   radicales_title: { es: "Anatomía de radicales", en: "Radical anatomy", fr: "Anatomie des radicaux" },
   radical_label: { es: "Radical", en: "Radical", fr: "Radical" },
   historia_title: { es: "Historia mnemotécnica:", en: "Memory story:", fr: "Histoire mnémotechnique :" },
@@ -954,6 +954,23 @@ function uniqueCharsFor(inSelection, pool = ALL_CARDS) {
   return chars;
 }
 
+// ---------- Navegación "Volver" ----------
+// Capas internas (una ficha abierta, una unidad de la guía, un examen en curso) que
+// "atrás" debe cerrar antes de salir de la pantalla.
+const BACK_LAYERS = [];
+function useBackLayer(active, close) {
+  const ref = React.useRef(close);
+  ref.current = close;
+  React.useEffect(() => {
+    if (!active) return;
+    const layer = () => ref.current();
+    BACK_LAYERS.push(layer);
+    return () => { const i = BACK_LAYERS.indexOf(layer); if (i >= 0) BACK_LAYERS.splice(i, 1); };
+  }, [active]);
+}
+// Pantallas raíz (barra inferior): al entrar, se olvida el recorrido anterior.
+const ROOT_MODES = ["menu", "patterns", "buildHub", "writingHub", "vocabHub"];
+
 function TabBar({ activeMode, setMode, lang }) {
   return (
     <>
@@ -991,6 +1008,34 @@ function TabBar({ activeMode, setMode, lang }) {
 }
 
 // ---------- Componentes compartidos entre modos ----------
+
+// Fila de la portada: el carácter chino identifica el modo.
+function HomeRow({ glyph, title, sub, onClick, disabled, first }) {
+  return (
+    <button onClick={onClick} disabled={disabled} style={{
+      display: "flex", alignItems: "center", gap: 14, width: "100%", minHeight: 64, padding: "10px 16px",
+      background: "none", border: "none", borderTop: first ? "none" : CARD_BORDER, color: "white",
+      textAlign: "left", cursor: disabled ? "not-allowed" : "pointer"
+    }}>
+      <span lang="zh" aria-hidden="true" style={{ width: 32, flexShrink: 0, textAlign: "center", fontSize: 26, color: "#FF9D3D" }}>{glyph}</span>
+      <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <span style={{ fontSize: 15, fontWeight: 600 }}>{title}</span>
+        {sub && <span style={{ fontSize: 12, color: TEXT_3 }}>{sub}</span>}
+      </span>
+    </button>
+  );
+}
+
+// Hanzi sobre cuadrícula 田字格, como en un cuaderno de caligrafía.
+function Hanzi({ text, color, size = 42 }) {
+  return (
+    <div lang="zh" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 4, marginBottom: 10, fontSize: size, fontWeight: "bold", color }}>
+      {Array.from(text || "").map((ch, i) => /[一-鿿]/.test(ch)
+        ? <span key={i} className="gwc-tzg">{ch}</span>
+        : <span key={i}>{ch}</span>)}
+    </div>
+  );
+}
 
 // Resumen de progreso (dominadas / aprendiendo / nuevas) para las pantallas hub.
 function ProgressSummary({ title, counts, lang }) {
@@ -1180,21 +1225,48 @@ function App() {
     () => groupBy === "hsk" ? ALL_CARDS.concat(selectedLevels.flatMap(l => HSK_VIRTUAL[l] || [])) : ALL_CARDS,
     [groupBy, selectedLevels, hskTick]);
   const toggleLevel = (l) => setSelectedLevels(prev => prev.includes(l) ? prev.filter(x => x !== l) : [...prev, l]);
-  const [mode, setMode] = useState("menu");
-  // Gesto/botón "atrás" del sistema (swipe desde el borde en Android/iOS): sube un
-  // nivel en la app en vez de salir. Siempre hay a lo sumo una entrada extra en el
-  // historial mientras no estemos en el menú.
+  const [mode, setModeState] = useState("menu");
+  // setMode recuerda de dónde venimos; goBack vuelve exactamente ahí (botón en pantalla y gesto del sistema).
+  const modeRef = useRef("menu");
+  const stackRef = useRef([]);
+  const scrollRef = useRef({});
+  const restoreRef = useRef(0);
+  const show = (next) => { modeRef.current = next; setModeState(next); };
+  const setMode = (next) => {
+    const cur = modeRef.current;
+    if (next === cur) return;
+    scrollRef.current[cur] = window.scrollY;
+    restoreRef.current = 0;
+    const stack = stackRef.current;
+    const seen = stack.indexOf(next);
+    // Resultados y el ida y vuelta de la sesión mixta reemplazan la pantalla: no se "vuelve" a ellos.
+    const replaces = ["results", "buildResults"].includes(next) || ["results", "buildResults"].includes(cur)
+      || (cur === "mixed" && next === "writing") || (cur === "writing" && next === "mixed");
+    if (ROOT_MODES.includes(next)) stackRef.current = [];
+    else if (seen >= 0) stackRef.current = stack.slice(0, seen);
+    else {
+      if (!replaces) stack.push(cur);
+      if (next === "guide") GUIDE_VIEW = { unit: null, tab: "resumen" };
+    }
+    show(next);
+  };
+  const goBack = () => {
+    const prev = stackRef.current.pop() || "menu";
+    restoreRef.current = scrollRef.current[prev] || 0;
+    show(prev);
+  };
+  React.useLayoutEffect(() => { window.scrollTo(0, restoreRef.current); }, [mode]);
+  // Gesto/botón "atrás" del sistema (swipe desde el borde en Android/iOS): hace lo mismo que
+  // "Volver". Siempre hay a lo sumo una entrada extra en el historial fuera del menú.
   const navRef = useRef({ marker: false, skip: false });
   useEffect(() => {
-    const PARENT = {
-      explore: "vocabHub", hskLib: "vocabHub", patternDetail: "patterns",
-      build: "buildHub", buildResults: "buildHub", writing: "writingHub",
-    };
     const onPop = () => {
       const n = navRef.current;
       if (n.skip) { n.skip = false; return; }
       n.marker = false;
-      setMode(prev => PARENT[prev] || "menu");
+      if (!BACK_LAYERS.length) { goBack(); return; }
+      BACK_LAYERS[BACK_LAYERS.length - 1]();
+      if (modeRef.current !== "menu") { window.history.pushState({ nova: 1 }, ""); n.marker = true; }
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -1429,6 +1501,7 @@ function App() {
   const startWriting = (dueOnly = false) => {
     const source = dueOnly ? writeDueChars : writableChars;
     const shuffled = shuffle(source);
+    setMixedFromWrite(false);
     setWriteDeck(shuffled);
     setWriteIdx(0);
     setWriteComplete(false);
@@ -1442,7 +1515,7 @@ function App() {
         setMixedFromWrite(false);
         advanceMixed();
       } else {
-        setMode("menu");
+        goBack();
       }
     } else {
       setWriteIdx(i => i + 1);
@@ -1586,6 +1659,7 @@ function App() {
   const practiceWordStrokes = (card) => {
     const chars = uniqueCharsFor(() => true, [card]);
     if (!chars.length) return;
+    setMixedFromWrite(false);
     setWriteDeck(chars);
     setWriteIdx(0);
     setWriteComplete(false);
@@ -1795,12 +1869,7 @@ function App() {
               </div>
             </div>
           </div>
-        ) : (
-          <div style={{ background: "rgba(255,255,255,0.05)", borderRadius: 18, padding: "18px 16px", marginBottom: 14, textAlign: "center" }}>
-            <p style={{ color: "#FF9D3D", fontSize: 15, fontWeight: "bold", margin: "0 0 4px 0", fontFamily: FONT_UI }}>{t("bienvenido_title", lang)}</p>
-            <p style={{ color: "#aaa", fontSize: 12, margin: 0, fontFamily: FONT_UI }}>{t("bienvenido_hint", lang)}</p>
-          </div>
-        )}
+        ) : null}
 
         {/* Repaso de hoy */}
         <div style={{
@@ -1836,80 +1905,22 @@ function App() {
           )}
         </div>
 
-        {/* Navegación principal */}
-        <button onClick={startStudy} disabled={selCount === 0} style={{
-          width: "100%", padding: "18px 0", borderRadius: 16, border: "none", marginBottom: 4,
-          background: selCount === 0 ? "#444" : GRAD_PRIMARY,
-          color: "white", fontSize: 17, fontWeight: "bold", cursor: selCount === 0 ? "not-allowed" : "pointer",
-          fontFamily: FONT_UI, letterSpacing: 0.5, boxShadow: "0 4px 20px rgba(255,107,53,0.35)"
-        }}>
-          <Lbl icon="layers" size={21}>{noEmoji(t("flashcards_btn", lang))} · {STUDY_CARDS.filter(inSel).length} {t("tarjetas_suffix", lang)}</Lbl>
-        </button>
-        <p style={{ textAlign: "center", color: TEXT_3, fontSize: 11, margin: "0 0 10px 0", fontFamily: FONT_UI }}>
+        {/* Modos de estudio: una sola lista. Construir y Gramática ya viven en la barra inferior. */}
+        <div style={{ background: "rgba(255,255,255,0.04)", border: CARD_BORDER, borderRadius: 18, overflow: "hidden", marginBottom: 10 }}>
+          <HomeRow glyph="卡" first onClick={startStudy} disabled={selCount === 0}
+            title={noEmoji(t("flashcards_btn", lang))}
+            sub={`${STUDY_CARDS.filter(inSel).length} ${t("tarjetas_suffix", lang)}`} />
+          <HomeRow glyph="书" onClick={() => setMode("guide")} title={t("guia_estudio", lang)} sub={t("guia_estudio_sub", lang)} />
+          <HomeRow glyph="说" onClick={() => setMode("speak")} title={(SPEAK_TXT[lang] || SPEAK_TXT.es).title} sub={(SPEAK_TXT[lang] || SPEAK_TXT.es).sub} />
+          <HomeRow glyph="考" onClick={() => setMode("exam")} title={ex("title", lang)} />
+          <HomeRow glyph="混" onClick={startMixed} disabled={dueCards.length === 0 && STUDY_CARDS.filter(inSel).length === 0}
+            title={noEmoji(t("sesion_mixta", lang)).split(" · ")[0]} sub={noEmoji(t("sesion_mixta", lang)).split(" · ")[1]} />
+        </div>
+        <p style={{ textAlign: "center", color: TEXT_3, fontSize: 12, margin: 0, lineHeight: 1.5 }}>
           {hasHistory
             ? `${studyDir === "es→zh" ? t("dir_short_prompt_zh", lang) : t("dir_short_zh_prompt", lang)} · ${selCount} ${t(groupBy === "hsk" ? "cambiar_en_opciones_hsk" : "cambiar_en_opciones", lang)}`
             : t("home_subtitle_welcome", lang)}
         </p>
-
-        {/* Modos secundarios en grilla 2x2 — menos scroll, se ve más panel que lista */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 18 }}>
-          <button onClick={() => setMode("buildHub")} style={{
-            padding: "14px 8px", borderRadius: 16, border: "none",
-            background: GRAD_BUILD,
-            color: "white", cursor: "pointer", fontFamily: FONT_UI,
-            display: "flex", flexDirection: "column", alignItems: "center", gap: 4
-          }}>
-            <Icon name="build" size={26} />
-            <span style={{ fontSize: 13, fontWeight: "bold", textAlign: "center" }}>{t("construir_frases", lang)}</span>
-            <span style={{ fontSize: 11, opacity: 0.85 }}>{buildableCards.length} {t("disponibles_suffix", lang)}</span>
-          </button>
-
-          <button onClick={() => setMode("patterns")} style={{
-            padding: "14px 8px", borderRadius: 16,
-            border: "2px solid rgba(255,157,61,0.4)", background: "rgba(255,157,61,0.08)",
-            color: "#FF9D3D", cursor: "pointer", fontFamily: FONT_UI,
-            display: "flex", flexDirection: "column", alignItems: "center", gap: 4
-          }}>
-            <Icon name="patterns" size={26} />
-            <span style={{ fontSize: 13, fontWeight: "bold", textAlign: "center" }}>{t("patrones_gramaticales", lang)}</span>
-            <span style={{ fontSize: 11, opacity: 0.85 }}>{grammarCards.length}</span>
-          </button>
-
-          <button onClick={() => setMode("guide")} style={{
-            gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(77,208,225,0.4)",
-            background: "rgba(77,208,225,0.08)", color: "#4DD0E1", fontSize: 14, fontWeight: "bold",
-            cursor: "pointer", fontFamily: FONT_UI
-          }}>
-            <Lbl icon="bulb" size={18}>学习指南 · {t("guia_estudio", lang)}</Lbl>
-            <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>{t("guia_estudio_sub", lang)}</div>
-          </button>
-
-          <button onClick={() => setMode("speak")} style={{
-            gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(129,199,132,0.4)",
-            background: "rgba(129,199,132,0.08)", color: "#81C784", fontSize: 14, fontWeight: "bold",
-            cursor: "pointer", fontFamily: FONT_UI
-          }}>
-            <Lbl icon="bulb" size={18}>口语 · {(SPEAK_TXT[lang] || SPEAK_TXT.es).title}</Lbl>
-            <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>{(SPEAK_TXT[lang] || SPEAK_TXT.es).sub}</div>
-          </button>
-
-          <button onClick={() => setMode("exam")} style={{
-            gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(255,157,61,0.4)",
-            background: "rgba(255,157,61,0.08)", color: "#FF9D3D", fontSize: 14, fontWeight: "bold",
-            cursor: "pointer", fontFamily: FONT_UI
-          }}>
-            <Lbl icon="trophy" size={18}>考试 · {ex("title", lang)}</Lbl>
-          </button>
-
-          <button onClick={startMixed} disabled={dueCards.length === 0 && STUDY_CARDS.filter(inSel).length === 0} style={{
-            gridColumn: "1 / -1", padding: "12px 8px", borderRadius: 16, border: "2px solid rgba(123,31,162,0.4)",
-            background: "rgba(123,31,162,0.1)", color: "#BA68C8", fontSize: 14, fontWeight: "bold",
-            cursor: "pointer", fontFamily: FONT_UI
-          }}>
-            <Lbl icon="shuffle" size={18}>{noEmoji(t("sesion_mixta", lang)).split(" · ")[0]}</Lbl>
-            <div style={{ fontSize: 11, fontWeight: "normal", opacity: 0.8, marginTop: 3 }}>{noEmoji(t("sesion_mixta", lang)).split(" · ")[1]}</div>
-          </button>
-        </div>
       </div>
       <TabBar activeMode={mode} setMode={setMode} lang={lang} />
     </div>
@@ -1917,24 +1928,28 @@ function App() {
 
   // Pantalla de opciones: dirección, audio, pinyin, selector de unidades, reiniciar progreso
   if (mode === "guide") return (
-    <GuideScreen lang={lang} setMode={setMode} speak={speak} onExit={() => setMode("menu")} onPractice={guidePractice} />
+    <GuideScreen lang={lang} setMode={setMode} speak={speak} onExit={goBack} onPractice={guidePractice} />
   );
   if (mode === "speak") return (
-    <SpeakScreen lang={lang} setMode={setMode} onExit={() => setMode("menu")} />
+    <SpeakScreen lang={lang} setMode={setMode} onExit={goBack} />
   );
   if (mode === "guideExam") return (
-    <ExamScreen cards={STUDY_CARDS.filter(c => c.unit === guideExamUnit)} lang={lang} showPinyin={showPinyin} onExit={() => setMode("guide")} />
+    <ExamScreen cards={STUDY_CARDS.filter(c => c.unit === guideExamUnit)} lang={lang} showPinyin={showPinyin} onExit={goBack} />
   );
 
   if (mode === "exam") return (
-    <ExamScreen cards={STUDY_CARDS.filter(inSel)} lang={lang} showPinyin={showPinyin} onExit={() => setMode("menu")} />
+    <ExamScreen cards={STUDY_CARDS.filter(inSel)} lang={lang} showPinyin={showPinyin} onExit={goBack} />
   );
 
   if (mode === "settings") return (
     <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "24px 16px", paddingBottom: "calc(24px + 76px + env(safe-area-inset-bottom, 0px))", fontFamily: FONT_UI }}>
       <div style={{ maxWidth: 500, width: "100%" }}>
-        <div style={{ textAlign: "center", marginBottom: 20 }}>
+        <div style={{ display: "flex", alignItems: "center", marginBottom: 16 }}>
+          <span style={{ flex: 1 }}>
+            <button onClick={goBack} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, fontFamily: FONT_UI, padding: "8px 8px 8px 0", minHeight: 44 }}>{t("menu_back", lang)}</button>
+          </span>
           <span style={{ color: "#FF9D3D", fontSize: 15, fontWeight: "bold", fontFamily: FONT_UI }}>{t("opciones_title", lang)}</span>
+          <span style={{ flex: 1 }} />
         </div>
 
         {/* Idioma */}
@@ -1992,15 +2007,15 @@ function App() {
         ].map(toggle => (
           <div key={toggle.key} style={{ background: "rgba(255,255,255,0.07)", borderRadius: 16, padding: "12px 16px", marginBottom: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ color: TEXT_2, fontSize: 13, fontFamily: FONT_UI }}>{t(toggle.key, lang)}</span>
-            <div onClick={() => toggle.set(p => !p)} style={{
-              width: 44, height: 24, borderRadius: 12, background: toggle.val ? "#EF6C00" : "#7A6A5C",
+            <button role="switch" aria-checked={toggle.val} aria-label={t(toggle.key, lang)} onClick={() => toggle.set(p => !p)} style={{
+              border: "none", padding: 0, flexShrink: 0, width: 44, height: 24, borderRadius: 12, background: toggle.val ? "#EF6C00" : "#7A6A5C",
               cursor: "pointer", position: "relative", transition: "background 0.3s"
             }}>
               <div style={{
                 width: 20, height: 20, borderRadius: "50%", background: "white",
                 position: "absolute", top: 2, left: toggle.val ? 22 : 2, transition: "left 0.3s"
               }} />
-            </div>
+            </button>
           </div>
         ))}
         {/* Límite diario de repaso */}
@@ -2219,7 +2234,7 @@ function App() {
       <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 16px", fontFamily: FONT_UI }}>
         <div style={{ maxWidth: 480, width: "100%" }}>
           <PatternDetailView card={card} index={idx} total={navCards.length} lang={lang} speak={speak} showPinyin={showPinyin}
-            onBack={() => setMode("patterns")}
+            onBack={goBack}
             onPrev={() => setOpenPatternId(navCards[Math.max(0, idx - 1)].id)}
             onNext={() => setOpenPatternId(navCards[Math.min(navCards.length - 1, idx + 1)].id)} />
         </div>
@@ -2344,7 +2359,7 @@ function App() {
   );
 
   if (mode === "hskLib") return (
-    <HubScreen title={t("hsklib_title", lang)} icon="trophy" titleColor="#FFA726" mode="vocabHub" setMode={setMode} lang={lang} onBack={() => setMode("vocabHub")} backLabel={t("back_vocab", lang)}
+    <HubScreen title={t("hsklib_title", lang)} icon="trophy" titleColor="#FFA726" mode="vocabHub" setMode={setMode} lang={lang} onBack={goBack} backLabel={t("menu_back", lang)}
       description={t("hsklib_desc", lang)}>
       <HskLibrary lang={lang} speak={speak} statusOf={(id) => statusFor(id, progress)} showPinyin={showPinyin}
         onPractice={practiceWordStrokes} onStudy={studyOneCard} onStudyMissing={studyMissing} />
@@ -2352,7 +2367,7 @@ function App() {
   );
 
   if (mode === "explore") return (
-    <HubScreen title={t("explorar_title", lang)} icon="compass" titleColor="#26C6DA" mode="vocabHub" setMode={setMode} lang={lang} onBack={() => setMode("vocabHub")} backLabel={t("back_vocab", lang)}
+    <HubScreen title={t("explorar_title", lang)} icon="compass" titleColor="#26C6DA" mode="vocabHub" setMode={setMode} lang={lang} onBack={goBack} backLabel={t("menu_back", lang)}
       description={t("explorar_desc", lang)}>
       <ExploreScreen cards={vocabCards} lang={lang} speak={speak} statusOf={(id) => statusFor(id, progress)} showPinyin={showPinyin}
         onPractice={practiceWordStrokes} onStudy={studyOneCard} />
@@ -2364,53 +2379,35 @@ function App() {
     <HubScreen title={t("vocab_title", lang)} icon="vocab" titleColor="#26C6DA" mode={mode} setMode={setMode} lang={lang}
       description={t("vocab_desc", lang)}>
       <ProgressSummary title={t("prog_title_vocab", lang)} counts={vocabCounts} lang={lang} />
-      <button onClick={() => setMode("hskLib")} style={{
-        width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderRadius: 16, marginBottom: 10,
-        background: "rgba(255,167,38,0.10)", border: "1px solid rgba(255,167,38,0.4)", color: "#FFA726", cursor: "pointer", fontFamily: FONT_UI
-      }}>
-        <Lbl icon="trophy" size={20}><span style={{ fontSize: 15, fontWeight: 700 }}>{t("hsklib_title", lang)}</span></Lbl>
-        <span style={{ fontSize: 13, fontWeight: 700 }}>11 077 →</span>
-      </button>
-      <button onClick={() => setMode("explore")} disabled={vocabCards.length === 0} style={{
-        width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderRadius: 16, marginBottom: 10,
-        background: "rgba(38,198,218,0.10)", border: "1px solid rgba(38,198,218,0.4)", color: "#4DD0E1", cursor: "pointer", fontFamily: FONT_UI
-      }}>
-        <Lbl icon="compass" size={20}><span style={{ fontSize: 15, fontWeight: 700 }}>{t("explorar_title", lang)}</span></Lbl>
-        <span style={{ fontSize: 13, fontWeight: 700 }}>{vocabCards.length} →</span>
-      </button>
-      {vocabDueCards.length > 0 && (
-        <button onClick={() => startVocab(true)} style={{
-          width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center",
-          padding: "12px 16px", borderRadius: 14, marginBottom: 10, border: "none",
-          background: GRAD_BUILD, color: "white", cursor: "pointer", fontFamily: FONT_UI
-        }}>
-          <span style={{ fontSize: 13, fontWeight: "bold" }}><Lbl icon="calendar" size={16} gap={8}>{noEmoji(t("repasar_pendientes_hoy", lang))}</Lbl></span>
-          <span style={{ fontSize: 13, fontWeight: "bold" }}>{vocabDueCards.length} →</span>
-        </button>
-      )}
-      <div style={{ background: "rgba(255,255,255,0.05)", borderRadius: 16, padding: 16, marginBottom: 14, textAlign: "center" }}>
-        <button onClick={() => startVocab(false)} disabled={vocabCards.length === 0} style={{
-          width: "100%", padding: "13px 0", borderRadius: 12, border: "none",
-          background: vocabCards.length === 0 ? "#444" : GRAD_BUILD,
-          color: "white", fontSize: 15, fontWeight: "bold",
-          cursor: vocabCards.length === 0 ? "not-allowed" : "pointer", fontFamily: FONT_UI
-        }}>
-          <Lbl icon="play" size={16}>{t("comenzar", lang)} · {vocabCards.length} {t("terminos_suffix", lang)}</Lbl>
-        </button>
-      </div>
-      {vocabCards.length === 0 && (
-        <p style={{ color: TEXT_3, fontSize: 12, textAlign: "center" }}>
-          {t("vocab_empty", lang)}
-        </p>
-      )}
-
-      <button onClick={() => { setMasteryKind("vocab"); setMasteryFilter("all"); setMode("mastery"); }} style={{
-        display: "block", width: "100%", marginTop: 14, padding: "10px 0", borderRadius: 12,
-        border: "1px solid rgba(255,255,255,0.15)", background: "none",
-        color: TEXT_2, fontSize: 13, cursor: "pointer", fontFamily: FONT_UI
-      }}>
-        <Lbl icon="chart" size={16}>{noEmoji(t("ver_que_palabras_domino", lang))}</Lbl>
-      </button>
+      {/* Una sola acción principal; el resto en lista, igual que la portada. */}
+      {(() => {
+        // Si hoy toca repasar solo una parte, eso va primero y "todo" pasa a la lista.
+        const due = vocabDueCards.length;
+        const partial = due > 0 && due < vocabCards.length;
+        const startAll = `${t("comenzar", lang)} · ${vocabCards.length} ${t("terminos_suffix", lang)}`;
+        return (
+          <>
+            <button onClick={() => startVocab(partial)} disabled={vocabCards.length === 0} style={{
+              width: "100%", minHeight: 54, padding: "14px 16px", borderRadius: 16, border: "none", marginBottom: 14,
+              background: GRAD_PRIMARY, color: "white", fontSize: 15, fontWeight: "bold",
+              cursor: vocabCards.length === 0 ? "not-allowed" : "pointer", fontFamily: FONT_UI
+            }}>
+              <Lbl icon={partial ? "calendar" : "play"} size={17}>{partial ? `${noEmoji(t("repasar_pendientes_hoy", lang))} · ${due}` : startAll}</Lbl>
+            </button>
+            {vocabCards.length === 0 && (
+              <p style={{ color: TEXT_3, fontSize: 12, textAlign: "center" }}>{t("vocab_empty", lang)}</p>
+            )}
+            <div style={{ background: "rgba(255,255,255,0.04)", border: CARD_BORDER, borderRadius: 18, overflow: "hidden" }}>
+              {partial && <HomeRow glyph="全" first onClick={() => startVocab(false)} title={startAll} />}
+              <HomeRow glyph="查" first={!partial} onClick={() => setMode("explore")} disabled={vocabCards.length === 0}
+                title={t("explorar_title", lang)} sub={`${vocabCards.length} ${t("terminos_suffix", lang)}`} />
+              <HomeRow glyph="级" onClick={() => setMode("hskLib")} title={t("hsklib_title", lang)} sub={`11 077 ${t("terminos_suffix", lang)}`} />
+              <HomeRow glyph="熟" onClick={() => { setMasteryKind("vocab"); setMasteryFilter("all"); setMode("mastery"); }}
+                title={noEmoji(t("ver_que_palabras_domino", lang))} />
+            </div>
+          </>
+        );
+      })()}
     </HubScreen>
   );
 
@@ -2436,7 +2433,7 @@ function App() {
       <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 16px", fontFamily: FONT_UI }}>
         <div style={{ maxWidth: 480, width: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-            <button onClick={() => setMode(isVocab ? "vocabHub" : "writingHub")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
+            <button onClick={goBack} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
             <span style={{ color: TEXT_2, fontSize: 13 }}>{selCount} {t(groupBy === "hsk" ? "niveles_suffix" : "unidades_suffix", lang)}</span>
           </div>
           <h2 style={{ color: "white", fontSize: 20, textAlign: "center", margin: "6px 0 16px 0" }}><Lbl icon="chart" size={22}>{isVocab ? t("mastery_title_vocab", lang) : t("mastery_title_chars", lang)}</Lbl></h2>
@@ -2506,7 +2503,7 @@ function App() {
       <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 16px", fontFamily: FONT_UI }}>
         <div style={{ maxWidth: 480, width: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <button onClick={() => setMode("menu")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
+            <button onClick={goBack} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, padding: "8px 8px 8px 0", minHeight: 44 }}>{t("menu_back", lang)}</button>
             <span style={{ color: TEXT_2, fontSize: 13 }}>{writeIdx + 1} / {writeDeck.length}</span>
             <span style={{ color: "#C6501F", fontSize: 12, background: "rgba(255,255,255,0.1)", padding: "3px 10px", borderRadius: 20, fontWeight: "bold" }}>
               <Lbl icon="check" size={14} gap={5}>{writeStats.done}</Lbl>
@@ -2614,7 +2611,7 @@ function App() {
       <div style={{ minHeight: "100vh", background: SCREEN_BG, display: "flex", flexDirection: "column", alignItems: "center", padding: "20px 16px", fontFamily: FONT_UI }}>
         <div style={{ maxWidth: 480, width: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <button onClick={() => setMode("menu")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
+            <button onClick={goBack} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, padding: "8px 8px 8px 0", minHeight: 44 }}>{t("menu_back", lang)}</button>
             <span style={{ color: TEXT_2, fontSize: 13 }}>{mixedIdx + 1} / {mixedQueue.length}</span>
             <span style={{ color: mixedColor.accent, fontSize: 12, background: "rgba(255,255,255,0.1)", padding: "3px 10px", borderRadius: 20, fontWeight: "bold" }}>
               {t("sesion_mixta_badge", lang)}
@@ -2646,7 +2643,7 @@ function App() {
             ) : (
               <>
                 {mixedCard.emoji && <div style={{ fontSize: 34, marginBottom: 4 }}>{mixedCard.emoji}</div>}
-                <div style={{ fontSize: 38, fontWeight: "bold", color: mixedColor.accent, marginBottom: 4, textAlign: "center" }}>{mixedCard.zh}</div>
+                <Hanzi text={mixedCard.zh} color={mixedColor.accent} size={38} />
                 {showPinyin && <div style={{ fontSize: 15, marginBottom: 6, color: TONE_COLORS_LIGHT[0] }}>{renderPinyinTone(mixedCard.py, false)}</div>}
                 <div style={{ fontSize: 18, color: "#333", marginBottom: 12, textAlign: "center" }}>{cardText(mixedCard, "es", lang)}</div>
                 <SpeakButton text={mixedCard.zh} speak={speak} speaking={speaking} color={mixedColor.accent} variant="label" label={t("escuchar_de_nuevo", lang)} error={speechError} lang={lang} />
@@ -2696,7 +2693,7 @@ function App() {
 
           {/* Top bar */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <button onClick={() => setMode("menu")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
+            <button onClick={goBack} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, padding: "8px 8px 8px 0", minHeight: 44 }}>{t("menu_back", lang)}</button>
             <span style={{ color: TEXT_2, fontSize: 13 }}>{buildIdx + 1} / {buildDeck.length}</span>
             <span style={{ color: TEXT_2, fontSize: 12, background: "rgba(255,255,255,0.08)", padding: "4px 12px", borderRadius: 20, fontWeight: "bold" }}>
               <Lbl gap={6}><LevelDot color={LEVEL_COLORS[builderLevel]} />{isHard ? "听写" : isMedium ? noEmoji(t("nivel_medio", lang)) : noEmoji(t("nivel_facil", lang))}</Lbl>
@@ -2872,7 +2869,7 @@ function App() {
 
         {/* Top bar */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <button onClick={() => setMode("menu")} style={{ color: "#aaa", background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>{t("menu_back", lang)}</button>
+          <button onClick={goBack} style={{ color: TEXT_2, background: "none", border: "none", cursor: "pointer", fontSize: 14, padding: "8px 8px 8px 0", minHeight: 44 }}>{t("menu_back", lang)}</button>
           <span style={{ color: TEXT_2, fontSize: 13 }}>{currentIdx + 1} / {deck.length}</span>
           <span style={{ color: TEXT_2, fontSize: 12, background: "rgba(255,255,255,0.08)", padding: "4px 12px", borderRadius: 20, fontWeight: "bold" }}>
             <Lbl gap={6}><LevelDot color={color.light || color.accent} />{groupBy === "hsk" || card.hskExtra ? hskShort(cardHsk(card)) : card.unit <= 10 || card.unit === 99 ? displayUnitName(card, lang) : (() => { const b = bookInfo(card.unit); return b ? `L${b.book} · U${b.num}` : displayUnitName(card, lang); })()}</Lbl>
@@ -2947,7 +2944,7 @@ function App() {
               )}
               {studyDir === "zh→es" && (
                 <>
-                  <div style={{ fontSize: 42, fontWeight: "bold", color: "white", marginBottom: 12, textAlign: "center" }}>{card.zh}</div>
+                  <Hanzi text={card.zh} color="white" />
                   <SpeakButton text={card.zh} speak={speak} speaking={speaking} variant="front" error={speechError} lang={lang} />
                   <FrontPinyinReveal pinyin={card.py} cardId={card.id} showPinyin={showPinyin} lang={lang} />
                 </>
@@ -2970,7 +2967,7 @@ function App() {
           ) : (
             <div key={`b${card.id}`} className="gwc-face">
               {card.emoji && <div style={{ fontSize: 34, marginBottom: 4 }}>{card.emoji}</div>}
-              <div style={{ fontSize: 38, fontWeight: "bold", color: color.accent, marginBottom: 4, textAlign: "center" }}>{back_zh}</div>
+              <Hanzi text={back_zh} color={color.accent} size={38} />
               {showPinyin && <div style={{ fontSize: 15, marginBottom: 6, color: TONE_COLORS_LIGHT[0] }}>{renderPinyinTone(back_py, false)}</div>}
               <div style={{ fontSize: 18, color: "#333", marginBottom: 12, textAlign: "center" }}>{back_es}</div>
 
@@ -3003,14 +3000,6 @@ function App() {
         )}
         {flipped && (
           <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-            {currentIdx > 0 && (
-              <button onClick={prevCard} style={{
-                padding: "14px 10px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.2)",
-                background: "rgba(255,255,255,0.06)", color: "#aaa", fontSize: 12, cursor: "pointer"
-              }}>
-                {t("anterior", lang)}
-              </button>
-            )}
             {[
               { key: "no_la_se", icon: "xcircle", value: RATING.dontKnow, color: "#F44336", bg: "rgba(244,67,54,0.15)" },
               { key: "casi", icon: "almost", value: RATING.almost, color: "#FF9D3D", bg: "rgba(255,157,61,0.15)" },
@@ -3029,14 +3018,6 @@ function App() {
 
         {!flipped && (
           <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-            {currentIdx > 0 && (
-              <button onClick={prevCard} style={{
-                padding: "14px 16px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.2)",
-                background: "rgba(255,255,255,0.06)", color: "#aaa", fontSize: 13, cursor: "pointer"
-              }}>
-                {t("anterior", lang)}
-              </button>
-            )}
             <button onClick={() => { haptic(8); setFlipped(true); }} style={{
               flex: 1, minHeight: 52, padding: "14px 0", borderRadius: 14, border: "2px solid rgba(255,107,53,0.4)",
               background: "rgba(255,107,53,0.1)", color: "#FF9D3D", fontSize: 14, fontWeight: "bold", cursor: "pointer"
@@ -3044,6 +3025,12 @@ function App() {
               <Lbl icon={isReference ? "vocab" : "eye"} size={17}>{isReference ? t("ver_explicacion", lang) : t("revelar", lang)}</Lbl>
             </button>
           </div>
+        )}
+
+        {currentIdx > 0 && (
+          <button onClick={prevCard} style={{ display: "block", margin: "8px auto 0", minHeight: 44, padding: "0 16px", background: "none", border: "none", color: TEXT_2, fontSize: 13, cursor: "pointer", fontFamily: FONT_UI }}>
+            {t("anterior", lang)}
+          </button>
         )}
 
         {/* Mini stats */}

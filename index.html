@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -45,6 +45,20 @@
   @keyframes gwcFace {
     from { opacity: 0; transform: perspective(700px) rotateY(-16deg) scale(.97); }
     to   { opacity: 1; transform: none; }
+  }
+
+  /* 田字格: recuadro con cruz punteada detrás de cada carácter (hereda el color del texto) */
+  .gwc-tzg {
+    display: inline-flex; align-items: center; justify-content: center; width: 1.3em; height: 1.3em; line-height: 1;
+    position: relative; isolation: isolate;
+  }
+  .gwc-tzg::before, .gwc-tzg::after { content: ""; position: absolute; z-index: -1; opacity: .3; }
+  .gwc-tzg::before { inset: 0; border: 1px solid currentColor; }
+  .gwc-tzg::after {
+    inset: 0;
+    background:
+      repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px) center / 100% 1px no-repeat,
+      repeating-linear-gradient(0deg, currentColor 0 3px, transparent 3px 6px) center / 1px 100% no-repeat;
   }
 
   /* Hoja inferior (detalle de palabra) */
