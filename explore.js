@@ -515,11 +515,15 @@ function GrammarRow({ card, cat, lang, status, hasTip, onOpen }) {
   );
 }
 
+// Grupos abiertos de la lista; se conservan al entrar y salir de una ficha.
+let GRAMMAR_OPEN = {};
+
 function GrammarListScreen({ cards, lang, statusOf, onOpen, onPractice }) {
   const [catKey, setCatKey] = React.useState(null);
   const [sort, setSort] = React.useState("level");
   const [q, setQ] = React.useState("");
   const [view, setView] = React.useState("mine");
+  const [openGroups, setOpenGroups] = React.useState(GRAMMAR_OPEN);
   const tips = window.GRAMMAR_TIPS || {};
 
   const catCounts = new Map();
@@ -604,16 +608,25 @@ function GrammarListScreen({ cards, lang, statusOf, onOpen, onPractice }) {
 
       {groups.length === 0 && <p style={{ color: TEXT_3, fontSize: 13, textAlign: "center", lineHeight: 1.5, marginTop: 24 }}>{cards.length === 0 ? t("pattern_empty", lang) : t("sin_resultados", lang)}</p>}
 
-      {groups.map(g => (
-        <div key={g.key} style={{ marginBottom: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 0 8px 2px" }}>
-            <span style={{ width: 8, height: 8, borderRadius: 4, background: g.color }} />
-            <span style={{ color: TEXT_2, fontSize: 13, fontWeight: 700 }}>{g.label}</span>
-            <span style={{ color: TEXT_3, fontSize: 12 }}>· {g.items.length}</span>
+      {groups.map((g, i) => {
+        // Por defecto solo el primer grupo; al buscar o filtrar se muestran todos los resultados.
+        const narrowed = !!nq || !!catKey;
+        const open = narrowed || (openGroups[g.key] ?? i === 0);
+        return (
+          <div key={g.key} style={{ marginBottom: 8 }}>
+            <button aria-expanded={open} disabled={narrowed} onClick={() => { GRAMMAR_OPEN = { ...openGroups, [g.key]: !open }; setOpenGroups(GRAMMAR_OPEN); }} style={{
+              display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, padding: "8px 12px", marginBottom: 8,
+              background: "none", border: "none", borderBottom: CARD_BORDER, cursor: "pointer", fontFamily: FONT_UI, opacity: 1, textAlign: "left",
+            }}>
+              <span style={{ width: 8, height: 8, borderRadius: 4, background: g.color }} />
+              <span style={{ color: "#fff", fontSize: 15, fontWeight: 700 }}>{g.label}</span>
+              <span style={{ color: TEXT_3, fontSize: 13, marginRight: "auto" }}>{g.items.length}</span>
+              {!narrowed && <span aria-hidden="true" style={{ color: TEXT_2, fontSize: 12 }}>{open ? "▲" : "▼"}</span>}
+            </button>
+            {open && g.items.map(c => <GrammarRow key={c.id} card={c} cat={catOfCard(c)} lang={lang} status={statusOf(c.id)} hasTip={!!tips[c.id]} onOpen={(card) => onOpen(card, ordered)} />)}
           </div>
-          {g.items.map(c => <GrammarRow key={c.id} card={c} cat={catOfCard(c)} lang={lang} status={statusOf(c.id)} hasTip={!!tips[c.id]} onOpen={(card) => onOpen(card, ordered)} />)}
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

@@ -2329,53 +2329,35 @@ function App() {
     <HubScreen title={t("vocab_title", lang)} icon="vocab" titleColor="#26C6DA" mode={mode} setMode={setMode} lang={lang}
       description={t("vocab_desc", lang)}>
       <ProgressSummary title={t("prog_title_vocab", lang)} counts={vocabCounts} lang={lang} />
-      <button onClick={() => setMode("hskLib")} style={{
-        width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderRadius: 16, marginBottom: 10,
-        background: "rgba(255,167,38,0.10)", border: "1px solid rgba(255,167,38,0.4)", color: "#FFA726", cursor: "pointer", fontFamily: FONT_UI
-      }}>
-        <Lbl icon="trophy" size={20}><span style={{ fontSize: 15, fontWeight: 700 }}>{t("hsklib_title", lang)}</span></Lbl>
-        <span style={{ fontSize: 13, fontWeight: 700 }}>11 077 →</span>
-      </button>
-      <button onClick={() => setMode("explore")} disabled={vocabCards.length === 0} style={{
-        width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px", borderRadius: 16, marginBottom: 10,
-        background: "rgba(38,198,218,0.10)", border: "1px solid rgba(38,198,218,0.4)", color: "#4DD0E1", cursor: "pointer", fontFamily: FONT_UI
-      }}>
-        <Lbl icon="compass" size={20}><span style={{ fontSize: 15, fontWeight: 700 }}>{t("explorar_title", lang)}</span></Lbl>
-        <span style={{ fontSize: 13, fontWeight: 700 }}>{vocabCards.length} →</span>
-      </button>
-      {vocabDueCards.length > 0 && (
-        <button onClick={() => startVocab(true)} style={{
-          width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center",
-          padding: "12px 16px", borderRadius: 14, marginBottom: 10, border: "none",
-          background: GRAD_BUILD, color: "white", cursor: "pointer", fontFamily: FONT_UI
-        }}>
-          <span style={{ fontSize: 13, fontWeight: "bold" }}><Lbl icon="calendar" size={16} gap={8}>{noEmoji(t("repasar_pendientes_hoy", lang))}</Lbl></span>
-          <span style={{ fontSize: 13, fontWeight: "bold" }}>{vocabDueCards.length} →</span>
-        </button>
-      )}
-      <div style={{ background: "rgba(255,255,255,0.05)", borderRadius: 16, padding: 16, marginBottom: 14, textAlign: "center" }}>
-        <button onClick={() => startVocab(false)} disabled={vocabCards.length === 0} style={{
-          width: "100%", padding: "13px 0", borderRadius: 12, border: "none",
-          background: vocabCards.length === 0 ? "#444" : GRAD_BUILD,
-          color: "white", fontSize: 15, fontWeight: "bold",
-          cursor: vocabCards.length === 0 ? "not-allowed" : "pointer", fontFamily: FONT_UI
-        }}>
-          <Lbl icon="play" size={16}>{t("comenzar", lang)} · {vocabCards.length} {t("terminos_suffix", lang)}</Lbl>
-        </button>
-      </div>
-      {vocabCards.length === 0 && (
-        <p style={{ color: TEXT_3, fontSize: 12, textAlign: "center" }}>
-          {t("vocab_empty", lang)}
-        </p>
-      )}
-
-      <button onClick={() => { setMasteryKind("vocab"); setMasteryFilter("all"); setMode("mastery"); }} style={{
-        display: "block", width: "100%", marginTop: 14, padding: "10px 0", borderRadius: 12,
-        border: "1px solid rgba(255,255,255,0.15)", background: "none",
-        color: TEXT_2, fontSize: 13, cursor: "pointer", fontFamily: FONT_UI
-      }}>
-        <Lbl icon="chart" size={16}>{noEmoji(t("ver_que_palabras_domino", lang))}</Lbl>
-      </button>
+      {/* Una sola acción principal; el resto en lista, igual que la portada. */}
+      {(() => {
+        // Si hoy toca repasar solo una parte, eso va primero y "todo" pasa a la lista.
+        const due = vocabDueCards.length;
+        const partial = due > 0 && due < vocabCards.length;
+        const startAll = `${t("comenzar", lang)} · ${vocabCards.length} ${t("terminos_suffix", lang)}`;
+        return (
+          <>
+            <button onClick={() => startVocab(partial)} disabled={vocabCards.length === 0} style={{
+              width: "100%", minHeight: 54, padding: "14px 16px", borderRadius: 16, border: "none", marginBottom: 14,
+              background: GRAD_PRIMARY, color: "white", fontSize: 15, fontWeight: "bold",
+              cursor: vocabCards.length === 0 ? "not-allowed" : "pointer", fontFamily: FONT_UI
+            }}>
+              <Lbl icon={partial ? "calendar" : "play"} size={17}>{partial ? `${noEmoji(t("repasar_pendientes_hoy", lang))} · ${due}` : startAll}</Lbl>
+            </button>
+            {vocabCards.length === 0 && (
+              <p style={{ color: TEXT_3, fontSize: 12, textAlign: "center" }}>{t("vocab_empty", lang)}</p>
+            )}
+            <div style={{ background: "rgba(255,255,255,0.04)", border: CARD_BORDER, borderRadius: 18, overflow: "hidden" }}>
+              {partial && <HomeRow glyph="全" first onClick={() => startVocab(false)} title={startAll} />}
+              <HomeRow glyph="查" first={!partial} onClick={() => setMode("explore")} disabled={vocabCards.length === 0}
+                title={t("explorar_title", lang)} sub={`${vocabCards.length} ${t("terminos_suffix", lang)}`} />
+              <HomeRow glyph="级" onClick={() => setMode("hskLib")} title={t("hsklib_title", lang)} sub={`11 077 ${t("terminos_suffix", lang)}`} />
+              <HomeRow glyph="熟" onClick={() => { setMasteryKind("vocab"); setMasteryFilter("all"); setMode("mastery"); }}
+                title={noEmoji(t("ver_que_palabras_domino", lang))} />
+            </div>
+          </>
+        );
+      })()}
     </HubScreen>
   );
 
