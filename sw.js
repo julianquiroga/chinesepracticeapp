@@ -1,12 +1,15 @@
 // Service worker: cachea los recursos de la app para que funcione sin conexión
 // después de la primera carga (útil para practicar sin datos/wifi). Estrategia:
 // stale-while-revalidate — sirve de caché al instante y refresca en segundo plano.
-const CACHE_NAME = "gwc-v33";
+const CACHE_NAME = "gwc-v34";
 
 const SAME_ORIGIN_ASSETS = [
   "./",
   "./index.html",
   "./app.js",
+  "./account.js",
+  "./account-core.js",
+  "./firebase-config.js",
   "./explore.js",
   "./exam.js",
   "./unit-guide.js",
@@ -73,6 +76,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  // Las llamadas a Firebase van siempre a la red, nunca al caché.
+  if (new URL(event.request.url).hostname.endsWith("googleapis.com")) return;
   event.respondWith((async () => {
     const cached = await caches.match(event.request);
     if (cached) {
