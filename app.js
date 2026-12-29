@@ -472,7 +472,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 function loadProgress(key = STORAGE_KEY) {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(window.GWCAccount.key(key));
     return raw ? JSON.parse(raw) : {};
   } catch (e) {
     return {};
@@ -480,11 +480,7 @@ function loadProgress(key = STORAGE_KEY) {
 }
 
 function saveProgress(progress, key = STORAGE_KEY) {
-  try {
-    localStorage.setItem(key, JSON.stringify(progress));
-  } catch (e) {
-    // localStorage lleno o deshabilitado — falla en silencio, no rompe la app
-  }
+  window.GWCAccount.save(key, progress);
 }
 
 function computeNextEntry(prevEntry, rating) {
@@ -533,7 +529,7 @@ const DEFAULT_PREFS = {
 
 function loadPrefs() {
   try {
-    const raw = localStorage.getItem(PREFS_KEY);
+    const raw = localStorage.getItem(window.GWCAccount.key(PREFS_KEY));
     return raw ? { ...DEFAULT_PREFS, ...JSON.parse(raw) } : { ...DEFAULT_PREFS };
   } catch (e) {
     return { ...DEFAULT_PREFS };
@@ -541,9 +537,7 @@ function loadPrefs() {
 }
 
 function savePrefs(prefs) {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch (e) { /* falla en silencio */ }
+  window.GWCAccount.save(PREFS_KEY, prefs);
 }
 
 // ---------- Racha de días seguidos ----------
@@ -556,7 +550,7 @@ function todayStr() {
 
 function loadStreak() {
   try {
-    const raw = localStorage.getItem(STREAK_KEY);
+    const raw = localStorage.getItem(window.GWCAccount.key(STREAK_KEY));
     return raw ? JSON.parse(raw) : { lastDate: null, current: 0, longest: 0 };
   } catch (e) {
     return { lastDate: null, current: 0, longest: 0 };
@@ -570,7 +564,7 @@ function recordActivity(streak, setStreak) {
   const yStr = yesterday.getFullYear() + "-" + (yesterday.getMonth() + 1) + "-" + yesterday.getDate();
   const newCurrent = streak.lastDate === yStr ? streak.current + 1 : 1;
   const updated = { lastDate: today, current: newCurrent, longest: Math.max(newCurrent, streak.longest) };
-  localStorage.setItem(STREAK_KEY, JSON.stringify(updated));
+  window.GWCAccount.save(STREAK_KEY, updated);
   setStreak(updated);
 }
 
@@ -1305,6 +1299,17 @@ function App() {
   const [streak, setStreak] = useState(() => loadStreak());
   const [dailyCap, setDailyCap] = useState(initialPrefs.dailyCap);
   const { speak, speaking, voiceReady, speechError } = useSpeech();
+  // Recarga el progreso cuando llegan datos de otro dispositivo.
+  useEffect(() => {
+    const onSynced = () => {
+      setProgress(loadProgress());
+      setCharProgress(loadProgress(CHAR_STORAGE_KEY));
+      setStreak(loadStreak());
+    };
+    window.addEventListener("gwc-synced", onSynced);
+    window.GWCAccount.sync();
+    return () => window.removeEventListener("gwc-synced", onSynced);
+  }, []);
 
   const units = [...new Set(ALL_CARDS.map(c => c.unit))].sort((a,b)=>a-b);
 
@@ -1344,7 +1349,8 @@ function App() {
       saveProgress({}, CHAR_STORAGE_KEY);
       const clearedStreak = { lastDate: null, current: 0, longest: 0 };
       setStreak(clearedStreak);
-      localStorage.setItem(STREAK_KEY, JSON.stringify(clearedStreak));
+      window.GWCAccount.save(STREAK_KEY, clearedStreak);
+      window.GWCAccount.markReset();
     }
   };
 
@@ -1951,6 +1957,8 @@ function App() {
           <span style={{ color: "#FF9D3D", fontSize: 15, fontWeight: "bold", fontFamily: FONT_UI }}>{t("opciones_title", lang)}</span>
           <span style={{ flex: 1 }} />
         </div>
+
+        <AccountCard lang={lang} />
 
         {/* Idioma */}
         <div style={{ background: "rgba(255,255,255,0.07)", borderRadius: 16, padding: 16, marginBottom: 12 }}>
